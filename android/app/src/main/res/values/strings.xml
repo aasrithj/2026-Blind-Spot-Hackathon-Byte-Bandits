@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Byte Bandits</string>
+    <string name="title_activity_main">Byte Bandits</string>
+    <string name="package_name">com.bytebandits.app</string>
+    <string name="custom_url_scheme">com.bytebandits.app</string>
+</resources>
