@@ -69,6 +69,8 @@ Pages (plain HTML, CSS and JavaScript in `www/`, no build step):
 | --- | --- |
 | `/` | Landing page: one headline, the IMO search, and how many ships India has listed |
 | `/globe` | "The Still Ships": a globe with ships from AIS and the ships where an abandonment was reported, each with a day counter |
+| `/check` | Ship tab: the IMO search, plus India's two lists to browse by ship name |
+| `/family` | Family tab: three steps for relatives at home, leading to the family view |
 | `/ship/:imo` | The risk card. Does not load the globe library |
 | `/watch/:imo` | Family view: "is it moving?", India's verdict, contacts |
 | `/about` | Sources, data dates, limits, contacts |

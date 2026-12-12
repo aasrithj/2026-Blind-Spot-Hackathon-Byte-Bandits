@@ -13,7 +13,7 @@
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 12px; }
 body { font-family: var(--sans); font-size: 17px; line-height: 1.5; color: var(--ink);
   background: linear-gradient(180deg, var(--sky) 0, var(--sky-2) 100%) fixed; min-height: 100vh;
-  padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 a { color: var(--blue); }
 .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: .3px; }
@@ -110,14 +110,45 @@ h2 { font-size: 20px; font-weight: 650; margin: 26px 0 8px; }
 .prose th { background: var(--blue-soft); font-weight: 650; }
 .scroll-x { overflow-x: auto; padding: 4px 2px 14px; margin: 0 -2px; }
 
-/* Tab bar at the bottom of every page, with a "new check" diamond in the middle */
+/* Seafarer / family and list switches */
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: #fff; border-radius: 999px; padding: 4px; margin: 12px 0 10px; box-shadow: var(--shadow); }
+.seg button { height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 600 15.5px var(--sans); cursor: pointer; }
+.seg button.on { background: var(--blue); color: #fff; }
+
+/* Ship tab: India's list, one row per ship */
+.filter { width: 100%; height: 48px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; padding: 0 18px; font: 400 16px var(--sans); color: var(--ink); }
+.filter:focus { outline: none; border-color: var(--blue); }
+.shiplist { list-style: none; background: #fff; border-radius: 22px; box-shadow: var(--shadow); margin-top: 12px; overflow: hidden; }
+.shiplist a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-top: 1px solid #e9f0f6; text-decoration: none; color: var(--ink); }
+.shiplist li:first-child a { border-top: 0; }
+.shiplist b { display: block; font-size: 16px; }
+.shiplist small { color: var(--muted); font-size: 13.5px; }
+.shiplist .go { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--sky); display: flex; align-items: center; justify-content: center; }
+.shiplist .go svg { width: 16px; height: 16px; }
+.lead { color: var(--muted); font-size: 16px; margin: 4px 2px 0; }
+
+/* Family tab: three steps */
+.steps { list-style: none; counter-reset: n; }
+.steps li { counter-increment: n; display: flex; gap: 12px; align-items: center; padding: 10px 0; font-size: 16.5px; border-top: 1px solid #e9f0f6; }
+.steps li:first-child { border-top: 0; }
+.steps li::before { content: counter(n); flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+/* About: sections that open on tap, so the page is short until you want more */
+.acc { background: #fff; border-radius: 20px; box-shadow: var(--shadow); margin-top: 10px; padding: 0 16px; }
+.acc summary { cursor: pointer; font-weight: 650; font-size: 17px; padding: 15px 0; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.acc summary::-webkit-details-marker { display: none; }
+.acc summary::after { content: "+"; font-size: 22px; color: var(--blue); line-height: 1; }
+.acc[open] summary::after { content: "\2013"; }
+.acc[open] { padding-bottom: 8px; }
+.acc table { box-shadow: none; border: 1px solid var(--line); }
+
+/* Tab bar at the bottom of every page; the search button sits in the middle of it */
 .tabs { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: min(100%, 560px); z-index: 20;
   background: #fff; border-radius: 26px 26px 0 0; box-shadow: 0 -6px 26px rgba(20, 90, 150, .13);
-  display: grid; grid-template-columns: 1fr 1fr 74px 1fr 1fr; align-items: end; padding: 10px 8px calc(10px + env(safe-area-inset-bottom)); }
+  display: grid; grid-template-columns: 1fr 1fr 64px 1fr 1fr; align-items: center; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
 .tabs a { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 13px; color: #7b8b99; text-decoration: none; padding: 4px 0; border-radius: 12px; }
 .tabs a svg { width: 25px; height: 25px; }
 .tabs a.on { color: var(--blue); font-weight: 650; }
-.tabs a.fab { align-self: start; justify-self: center; width: 56px; height: 56px; margin-top: -34px; background: var(--blue); color: #fff; border-radius: 16px; transform: rotate(45deg);
-  justify-content: center; box-shadow: 0 8px 18px rgba(10, 114, 196, .4); padding: 0; }
-.tabs a.fab svg { transform: rotate(-45deg); width: 26px; height: 26px; }
+.tabs a.fab { justify-self: center; width: 50px; height: 50px; background: var(--blue); color: #fff; border-radius: 50%; justify-content: center; padding: 0; }
+.tabs a.fab svg { width: 24px; height: 24px; }
 @media (min-width: 700px) { .tabs { bottom: 14px; border-radius: 26px; } }

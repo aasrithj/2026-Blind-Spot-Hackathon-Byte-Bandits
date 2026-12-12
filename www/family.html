@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef6fd">
+  <title>For families | Left Aboard</title>
+  <meta name="description" content="For families of seafarers: see where the ship was last heard, whether India has listed it, and who to call.">
+  <link rel="icon" href="/img/icon.svg">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="family">
+  <header class="top" id="top"></header>
+  <main class="wrap">
+    <section class="rowcard">
+      <h3>For families at home</h3>
+      <p class="answer">Is their ship still moving?</p>
+      <ol class="steps">
+        <li>Ask your relative for the IMO number on their contract.</li>
+        <li>Type it in the box above.</li>
+        <li>See if the ship is moving, what India says about it, and who to call.</li>
+      </ol>
+    </section>
+    <p class="src-note" style="margin:12px 6px">A ship that stops is not always in trouble. A ship that stops while wages stop is a warning sign.</p>
+  </main>
+  <script src="/js/common.js"></script>
+  <script>
+    renderTop(document.getElementById('top'), '', '/watch/', "Your relative's ship has a 7-digit IMO number.");
+    renderTabs('family');
+  </script>
+</body>
+</html>

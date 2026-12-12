@@ -89,7 +89,7 @@ function sharePage(button) {
 }
 
 /** The same header on every lookup page: back, name, share, then the search pill. */
-function renderTop(el, value = '', target = '/ship/') {
+function renderTop(el, value = '', target = '/ship/', hint = "The IMO number never changes, even if the ship's name does.") {
   el.innerHTML = `<div class="wrap">
     <div class="bar"><a class="round" href="/" aria-label="Back to the start page">${UI.back}</a>
       <a class="brand" href="/">${LOGO}<span>Left Aboard</span></a>
@@ -98,7 +98,7 @@ function renderTop(el, value = '', target = '/ship/') {
       <input type="text" inputmode="numeric" autocomplete="off" aria-label="Ship IMO number" placeholder="IMO number, 7 digits" value="${esc(value)}">
       <button type="submit">Check</button>
     </form>
-    <p class="search-hint">The IMO number never changes, even if the ship's name does.</p></div>`;
+    <p class="search-hint">${esc(hint)}</p></div>`;
   setupSearch(el.querySelector('form'), target);
   el.querySelector('button.round').addEventListener('click', (e) => sharePage(e.currentTarget));
 }
@@ -110,8 +110,8 @@ function renderTabs(active, imo) {
   const nav = document.createElement('nav');
   nav.className = 'tabs';
   nav.setAttribute('aria-label', 'Main');
-  nav.innerHTML = tab('home', '/', 'Home') + tab('ship', ok ? `/ship/${imo}` : '/?go=ship', 'Ship')
-    + `<a class="fab" href="/?go=ship" aria-label="Check another ship">${UI.search}</a>`
-    + tab('family', ok ? `/watch/${imo}` : '/?go=watch', 'Family') + tab('about', '/about', 'About');
+  nav.innerHTML = tab('home', '/', 'Home') + tab('ship', ok ? `/ship/${imo}` : '/check', 'Ship')
+    + `<a class="fab" href="/check?new" aria-label="Check another ship">${UI.search}</a>`
+    + tab('family', ok ? `/watch/${imo}` : '/family', 'Family') + tab('about', '/about', 'About');
   document.body.appendChild(nav);
 }
