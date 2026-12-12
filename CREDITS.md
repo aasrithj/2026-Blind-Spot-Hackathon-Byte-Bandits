@@ -8,6 +8,7 @@ Everything in Left Aboard that we did not write ourselves, with its licence.
 | --- | --- | --- |
 | [Express](https://expressjs.com) | Web server and API routes | MIT |
 | [cors](https://github.com/expressjs/cors) | Lets other sites call the API | MIT |
+| [compression](https://github.com/expressjs/compression) | Gzips the server's answers to save mobile data | MIT |
 | [csv-parse](https://csv.js.org/parse/) | Reading the OFAC and UK sanctions CSV files and the ILO snapshot CSV | MIT |
 | [fflate](https://github.com/101arrowz/fflate) | Unzipping Canada's sanctions spreadsheet | MIT |
 | [hyparquet](https://github.com/hyparam/hyparquet) and [hyparquet-compressors](https://github.com/hyparam/hyparquet-compressors) | Reading the GUR shadow-fleet Parquet file | MIT |

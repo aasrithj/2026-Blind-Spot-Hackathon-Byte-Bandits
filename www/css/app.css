@@ -12,7 +12,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 12px; }
 body { font-family: var(--sans); font-size: 17px; line-height: 1.5; color: var(--ink);
-  background: linear-gradient(180deg, var(--sky) 0, var(--sky-2) 100%) fixed; min-height: 100vh;
+  background: var(--sky); min-height: 100vh;
   padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 a { color: var(--blue); }
 .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
@@ -75,7 +75,6 @@ h2 { font-size: 20px; font-weight: 600; margin: 22px 0 8px; }
 .src-note { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
 .shipname { font-size: 24px; font-weight: 600; line-height: 1.2; letter-spacing: -.2px; }
 .imo { color: var(--muted); font-size: 15px; margin-bottom: 6px; }
-.big { font-size: 20px; font-weight: 700; }
 .warn-text { color: #8a4b00; font-weight: 600; }
 .bad-text { color: var(--red); font-weight: 600; }
 .status { font-size: 12.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; text-transform: uppercase; }
@@ -93,8 +92,6 @@ h2 { font-size: 20px; font-weight: 600; margin: 22px 0 8px; }
 @keyframes shimmer { to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) { .skel { animation: none; } html { scroll-behavior: auto; } }
 
-.foot { color: var(--muted); font-size: 14px; padding: 14px 20px 8px; }
-.foot p { margin-bottom: 6px; }
 
 /* About page */
 .prose p, .prose ul, .prose table { margin-bottom: 12px; }

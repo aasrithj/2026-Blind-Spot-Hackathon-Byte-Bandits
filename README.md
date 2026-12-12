@@ -87,6 +87,24 @@ The pages use plain file links and get their data through `www/js/data.js`:
 
 `npm run build:data` rewrites `www/data/` from `data/`. Run it after `npm run refresh:sanctions` or a new ILO import, then `npx cap sync android` for the app. Without the server there are no live positions, so the movement section and the moving ships on the globe are simply left out.
 
+### Built for weak phones and slow data
+
+Seafarers often have an old Android phone and a few megabytes of data, so the pages are kept small:
+
+| Page | Download on a first visit (from the Node server, gzipped) |
+| --- | --- |
+| Home | about 26 KB (14 KB of that is the logo) |
+| A ship check | about 15 KB |
+| Ships list | about 17 KB |
+| Globe | about 0.6 MB, so it is opt-in on weak phones |
+
+- No frameworks and no web fonts. Icons are a few lines of inline SVG.
+- The server gzips everything; pictures, the globe library and data copies are cached for a day.
+- With no server, sanctions are split into ten small files by the last digit of the IMO number, so a ship check reads about 45 KB of them instead of 460 KB.
+- The home page draws its ring and chart from a 300-byte summary file.
+- The globe library loads only on the globe page. On a phone that reports 2 GB of memory or less, on a 2G connection or with Data Saver on, it waits for a tap ("Show it anyway") and offers the plain list instead.
+- The ships list shows 30 rows at a time. Nothing animates when the phone asks for reduced motion.
+
 ### India's verdict (DGS Order No. 08 of 2026)
 
 | `verdict.level` | When |

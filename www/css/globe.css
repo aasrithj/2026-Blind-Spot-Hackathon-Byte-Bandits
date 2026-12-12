@@ -1,6 +1,6 @@
 /* Landing page: "The Still Ships". Loaded after app.css.
    Deep-sea blue behind a night globe; a white sheet carries the headline and the search. */
-body.landing { background: linear-gradient(180deg, #051c40 0%, #0a4a96 55%, #2f9ce6 100%) fixed; overflow: hidden; padding-bottom: 0; height: 100vh; height: 100dvh; }
+body.landing { background: linear-gradient(180deg, #051c40 0%, #0a4a96 55%, #2f9ce6 100%); overflow: hidden; padding-bottom: 0; height: 100vh; height: 100dvh; }
 #globe { position: fixed; inset: 0; }
 
 .hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center;
@@ -9,6 +9,10 @@ body.landing { background: linear-gradient(180deg, #051c40 0%, #0a4a96 55%, #2f9
 .hud .brand { color: #fff; }
 .hud .brand svg rect { fill: #fff; } .hud .brand svg path { fill: #0a72c4; stroke: #0a72c4; }
 .chip { font-size: 12.5px; letter-spacing: 2px; text-transform: uppercase; color: #d7ecff; background: rgba(255,255,255,.14); border-radius: 999px; padding: 6px 12px; }
+
+/* Shown instead of the globe on weak phones and slow connections */
+.lite { position: fixed; top: 110px; left: 20px; right: 20px; z-index: 2; color: #fff; text-align: center; font-size: 16.5px; }
+.lite .btn { margin: 14px 4px 0; }
 
 /* The white sheet */
 .sheet { position: fixed; z-index: 4; left: 24px; bottom: 118px; width: 440px; padding: 22px; background: rgba(255,255,255,.96); border-radius: 28px; box-shadow: 0 18px 50px rgba(3, 20, 50, .35); }

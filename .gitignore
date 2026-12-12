@@ -11,3 +11,4 @@ data/raw/maritime.csv
 data/raw/sanctions/
 data/raw/ilo-home.html
 .claude/
+.DS_Store

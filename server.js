@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
+const compression = require('compression');
 const { cleanImo, isValidImo } = require('./lib/imo');
 const { isFlagOfConvenience, flagFromMmsi, flagSources } = require('./lib/flags');
 const { refreshSanctions, loadSanctionsSnapshot, sanctionsFor, sanctionsStatus } = require('./lib/sanctions');
@@ -71,6 +72,7 @@ function indiaVerdict(imo) {
 }
 
 const app = express();
+app.use(compression());   // gzip: JSON and scripts shrink to about a fifth, which matters on mobile data
 app.use(cors());
 
 app.get('/api/health', (req, res) => {
@@ -198,7 +200,14 @@ app.get('/api/still-ships', (req, res) => {
 const WWW = path.join(__dirname, 'www');
 // Pages use plain file links (ship.html?imo=...), so the same www/ folder also runs with no server:
 // inside the Capacitor app and on static hosts. There the pages read www/data/ instead of this API.
-app.use(express.static(WWW, { extensions: ['html'] }));
+// Browsers may keep pictures, the globe library and the data copies for a day, and re-check pages,
+// styles and scripts each visit (a re-check of an unchanged file costs a few hundred bytes).
+app.use(express.static(WWW, {
+  extensions: ['html'],
+  setHeaders(res, file) {
+    res.set('Cache-Control', /[\\/](img|vendor|data)[\\/]/.test(file) ? 'public, max-age=86400' : 'no-cache');
+  },
+}));
 
 // Short shareable addresses: /ship/9417490 opens the ship page. (/watch/ is an old address, kept working.)
 const toShipPage = (req, res) => res.redirect(`/ship.html?imo=${cleanImo(req.params.imo) || ''}`);

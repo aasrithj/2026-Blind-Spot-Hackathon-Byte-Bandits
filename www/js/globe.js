@@ -12,6 +12,19 @@ const TRAIL_STEPS = SMALL || CALM ? 0 : 3;   // extra, dimmer copies of each shi
 const LOOP_SECONDS = 7;                      // one drift cycle
 const DEG_PER_KNOT = 0.16;                   // how far a ship drifts per cycle, per knot of speed
 
+// The globe library is about 2 MB and draws with the graphics chip, so it is only downloaded when needed:
+// straight away on capable phones, and only after a tap on weak phones or slow / data-saving connections.
+const net = navigator.connection || {};
+const WEAK = (navigator.deviceMemory && navigator.deviceMemory <= 2) || net.saveData || /2g/.test(net.effectiveType || '');
+const loadLibrary = () => new Promise((resolve, reject) => {
+  const tag = document.createElement('script');
+  tag.src = 'vendor/globe.gl.min.js';
+  tag.onload = resolve; tag.onerror = reject;
+  document.head.appendChild(tag);
+});
+
+async function startGlobe() {
+await loadLibrary();
 const el = document.getElementById('globe');
 const globe = new Globe(el, { animateIn: !CALM })
   .globeImageUrl('img/earth-dark.jpg')
@@ -20,6 +33,10 @@ const globe = new Globe(el, { animateIn: !CALM })
   .atmosphereAltitude(0.17)
   .width(el.clientWidth).height(el.clientHeight)
   .pointOfView({ lat: 14, lng: 62, altitude: SMALL ? 2.2 : 2.1 });      // start over the Arabian Sea
+
+globe.renderer().setPixelRatio(Math.min(window.devicePixelRatio, SMALL ? 1.5 : 2));   // fewer pixels to draw on phones
+// Stop drawing while the page is in the background, to save battery.
+document.addEventListener('visibilitychange', () => (document.hidden ? globe.pauseAnimation() : globe.resumeAnimation()));
 
 const controls = globe.controls();
 controls.autoRotate = !CALM;
@@ -141,7 +158,7 @@ async function loadStill() {
       .onPointHover((s) => { el.style.cursor = s ? 'pointer' : ''; })
       .onPointClick((s) => showShip(s));
     // Slow pulse on the most recent cases
-    globe.ringsData(CALM ? [] : recent.slice(0, SMALL ? 25 : 70))
+    globe.ringsData(CALM ? [] : recent.slice(0, SMALL ? 12 : 60))
       .ringLat('lat').ringLng('lon').ringAltitude(0.006)
       .ringColor(() => (t) => `rgba(255,179,71,${(1 - t) * 0.7})`)
       .ringMaxRadius(2.4).ringPropagationSpeed(0.7).ringRepeatPeriod(2600);
@@ -157,6 +174,12 @@ setTimeout(() => {
   document.getElementById('caption').classList.add('on');
 }, CALM ? 0 : 3500);
 
+}   // end of startGlobe
+
 document.getElementById('brand').innerHTML = `${LOGO}<span>Left Aboard</span>`;
 setupSearch(document.getElementById('search'));
 renderTabs('globe');
+
+const lite = document.getElementById('lite');
+const begin = () => { lite.hidden = true; startGlobe().catch(() => { lite.hidden = false; lite.querySelector('p').textContent = 'The globe could not load. The search below still works.'; }); };
+if (WEAK) { lite.hidden = false; document.getElementById('lite-go').addEventListener('click', begin); } else begin();

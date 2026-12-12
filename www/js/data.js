@@ -31,9 +31,10 @@ async function getIndiaList(list) {
 /** Everything the ship page needs for one IMO number. */
 async function getCheck(imo) {
   try { return await fromApi(`check?imo=${imo}`); } catch { /* fall through */ }
-  const [india, sanc] = await Promise.all([fromFile('india'), fromFile('sanctions')]);
+  // Sanctions are split into ten small files by the last digit of the IMO number, to save mobile data.
+  const [india, sanc, shard] = await Promise.all([fromFile('india'), fromFile('sanctions-meta'), fromFile(`sanctions/${imo.slice(-1)}`)]);
   const ship = india.ships.find((s) => s.imo === imo) || null;
-  const s = sanc.ships[imo] || null;
+  const s = shard[imo] || null;
   const sourceByCode = { US: 'us', GB: 'uk', CA: 'ca' };
   const by = (s ? s.by : []).map((b) => {
     const src = sanc.sources.find((x) => x.key === sourceByCode[b.code]) || {};
@@ -56,6 +57,9 @@ async function getCheck(imo) {
   };
 }
 
+/** The home page's numbers. Always the small bundled file: it is 300 bytes, and India's list only changes with a new order. */
+const getSummary = () => fromFile('summary');
+
 /** Ships with a reported abandonment, for the globe. */
 async function getStillShips() {
   try { return await fromApi('still-ships'); } catch { /* fall through */ }
@@ -73,6 +77,6 @@ async function getLive(limit) {
 /** Data dates for the About page. */
 async function getHealth() {
   try { return await fromApi('health'); } catch { /* fall through */ }
-  const [india, sanc] = await Promise.all([fromFile('india'), fromFile('sanctions')]);
+  const [india, sanc] = await Promise.all([fromFile('summary'), fromFile('sanctions-meta')]);
   return { india: { as_of: india.as_of, is_sample: india.is_sample }, abandonments: { is_sample: true }, sanctions: { sources: sanc.status }, positions: { mode: 'none' } };
 }
