@@ -49,25 +49,84 @@ assert.strictEqual(ilo.cases[0].imo, '1234567');
 assert.strictEqual(ilo.cases[0].seafarers, 12);
 assert.strictEqual(ilo.cases[0].port, 'Port X');
 
-// Endpoints (sample data)
+// Flags: MMSI -> country (ITU MID table) and ITF flag-of-convenience list
+const { flagFromMmsi, isFlagOfConvenience } = require('../lib/flags');
+assert.strictEqual(flagFromMmsi('352001234').country, 'Panama');
+assert.strictEqual(flagFromMmsi('352001234').is_flag_of_convenience, true);
+assert.strictEqual(flagFromMmsi('419001234').country, 'India');
+assert.strictEqual(flagFromMmsi('419001234').is_flag_of_convenience, false);
+assert.strictEqual(flagFromMmsi('12345'), null);
+assert.strictEqual(isFlagOfConvenience('United Republic of Tanzania'), true);
+assert.strictEqual(isFlagOfConvenience('NA'), null);
+
+// AIS cache: a ship reported twice at rest in the same place counts as stationary; linked to its IMO by static data
+const ais = require('../lib/ais');
+const pos = (sog, lat) => ({ MessageType: 'PositionReport', MetaData: { MMSI: 352001234, ShipName: 'TEST SHIP ' }, Message: { PositionReport: { Latitude: lat, Longitude: 72.8, Sog: sog, Cog: 90 } } });
+ais.handleMessage({ MessageType: 'ShipStaticData', MetaData: { MMSI: 352001234 }, Message: { ShipStaticData: { ImoNumber: 9000003, Name: 'TEST SHIP' } } });
+ais.handleMessage(pos(0.1, 18.9));
+ais.handleMessage(pos(0.0, 18.9001));
+let p = ais.positionFor('9000003');
+assert.strictEqual(p.found, true);
+assert.strictEqual(p.stationary, true);
+ais.handleMessage(pos(11.5, 19.2));
+p = ais.positionFor('9000003');
+assert.strictEqual(p.stationary, false);
+assert.strictEqual(ais.positionFor('9000015').found, false);
+
+// The real India list: counts must match DGS Order 08/2026 and every IMO must pass its check digit
+const indiaFile = path.join(__dirname, '..', 'data', 'india.json');
+const realIndia = fs.existsSync(indiaFile) && JSON.parse(fs.readFileSync(indiaFile, 'utf8'));
+if (realIndia) {
+  assert.strictEqual(realIndia.ships.length, 366);
+  assert.strictEqual(realIndia.ships.filter((s) => s.list === 'blacklisted').length, 88);
+  assert.ok(realIndia.ships.every((s) => isValidImo(s.imo)));
+  assert.strictEqual(new Set(realIndia.ships.map((s) => s.imo)).size, 366);
+}
+
+// Endpoints
 const { app } = require('../server');
 const server = app.listen(0, async () => {
   const base = `http://localhost:${server.address().port}`;
   const get = async (p) => { const r = await fetch(base + p); return { status: r.status, body: await r.json() }; };
   try {
-    let r = await get('/api/check?imo=9417490');
-    assert.strictEqual(r.body.verdict.level, 'blacklisted');
-    r = await get('/api/check?imo=1234567');
+    let r = await get('/api/check?imo=1234567');
     assert.strictEqual(r.body.abandonments.count, 2);
-    assert.strictEqual(r.body.verdict.level, 'blacklisted'); // listed twice in ILO
-    r = await get('/api/check?imo=9000003');
+    assert.strictEqual(r.body.verdict.level, 'blacklisted'); // listed twice in ILO (sample data)
+    r = await get('/api/check?imo=9000015');
     assert.strictEqual(r.body.verdict.level, 'not_listed');
+    assert.ok('sanctions' in r.body && 'flag' in r.body && 'position' in r.body);
     r = await get('/api/check?imo=abc');
     assert.strictEqual(r.status, 400);
-    r = await get('/api/india/list?list=blacklisted');
-    assert.strictEqual(r.body.count, 7);
     r = await get('/api/abandonments/list?status=unresolved');
     assert.strictEqual(r.body.count, 1);
+    if (realIndia) {
+      r = await get('/api/check?imo=9164079');            // Accomplice, Annexure-II
+      assert.strictEqual(r.body.verdict.level, 'blacklisted');
+      assert.strictEqual(r.body.india.is_sample, false);
+      r = await get('/api/check?imo=9417490');            // Arabian Energy, Annexure-I
+      assert.strictEqual(r.body.verdict.level, 'restricted');
+      assert.strictEqual(r.body.flag.listed.is_flag_of_convenience, true); // Panama
+      r = await get('/api/india/list?list=blacklisted');
+      assert.strictEqual(r.body.count, 88);
+    } else {
+      r = await get('/api/india/list?list=blacklisted');
+      assert.strictEqual(r.body.count, 7);
+    }
+    r = await get('/api/check?imo=9000003');              // the ship fed to the AIS cache above
+    assert.strictEqual(r.body.position.found, true);
+    assert.strictEqual(r.body.flag.broadcast.country, 'Panama');
+    r = await get('/api/flag?mmsi=636012345');
+    assert.strictEqual(r.body.country, 'Liberia');
+    r = await get('/api/flag?mmsi=1');
+    assert.strictEqual(r.status, 400);
+    r = await get('/api/sanctions?imo=9000015');
+    assert.ok(Array.isArray(r.body.by) && Array.isArray(r.body.sources));
+    r = await get('/api/live?limit=10');
+    assert.ok(['live', 'replay', 'none'].includes(r.body.mode) && r.body.ships.length <= 10);
+    r = await get('/api/still-ships');
+    assert.ok(r.body.ships.every((s) => typeof s.lat === 'number' && s.position_source));
+    const page = await (await fetch(base + '/ship/9164079')).text();
+    assert.ok(page.includes('check IMO 9164079 before you board'));
     console.log('All tests passed');
   } catch (e) { console.error(e); process.exitCode = 1; }
   server.close();
