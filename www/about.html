@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#071a2b">
+  <meta name="theme-color" content="#eef6fd">
   <title>About, sources and limits | Left Aboard</title>
   <meta name="description" content="What Left Aboard is, where its data comes from, how old it is, and what it cannot do.">
   <link rel="icon" href="/img/icon.svg">
@@ -80,10 +80,10 @@
     <h2>Credits</h2>
     <p>Built for the Blind Spot hackathon, December 2026, by team Byte Bandits. Libraries: Express, cors, csv-parse, fflate, hyparquet, pdf.js, globe.gl and three.js. Earth image from the three-globe examples. AI tools were used and are declared in the project's README and CREDITS file, along with every licence.</p>
   </main>
-  <footer class="wrap foot"><p><a href="/">Back to the globe</a></p></footer>
-  <script src="/js/common.js"></script>
+    <script src="/js/common.js"></script>
   <script>
     renderTop(document.getElementById('top'));
+    renderTabs('about');
     // Fill in the real data dates from the server, so this page cannot drift from what the API uses.
     fetch('/api/health').then((r) => r.json()).then((h) => {
       document.getElementById('d-india').textContent = niceDate(h.india.as_of) + (h.india.is_sample ? ' (demo data)' : '');

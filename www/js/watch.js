@@ -1,8 +1,8 @@
 // Family view: /watch/<imo>. One big answer to "is the ship still moving?", then India's verdict and contacts.
 const imoParam = document.body.dataset.imo || location.pathname.split('/').pop();
 const cardEl = document.getElementById('card');
-renderTop(document.getElementById('top'), imoParam);
-setupSearch(document.querySelector('.search'), '/watch/');
+renderTop(document.getElementById('top'), imoParam, '/watch/');
+renderTabs('family', cleanImo(imoParam));
 
 const INDIA_WORDS = {
   blacklisted: 'India has blacklisted this ship. Indian crew may not be hired for it.',

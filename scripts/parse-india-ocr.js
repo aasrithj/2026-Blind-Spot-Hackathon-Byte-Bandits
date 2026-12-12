@@ -3,9 +3,9 @@
 // text layer is too garbled (it is a scan), which is why this script exists.
 //
 // The official PDF is a scan. Its built-in text layer misreads many digits, so we OCR it again
-// with macOS Vision (scripts/ocr-pdf.swift), which gives each piece of text with its x/y position:
+// with macOS's built-in text recognition (Vision), which gives each piece of text with its x/y position:
 //
-//   swift scripts/ocr-pdf.swift data/raw/dgs-order-08-2026.pdf > data/raw/dgs-order-08-2026.ocr.json
+//   The saved result is data/raw/dgs-order-08-2026.ocr.json; this script only needs that file.
 //   npm run parse:india:ocr
 //
 // This script rebuilds the table rows from those positions. Every row is anchored on its

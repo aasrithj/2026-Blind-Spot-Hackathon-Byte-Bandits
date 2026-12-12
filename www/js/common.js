@@ -42,7 +42,7 @@ function flagEmoji(code) {
   return String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 }
 
-/** Wire up the search box in the top bar: go to /ship/<imo>, or explain what is wrong. */
+/** Wire up a search box: go to <target><imo>, or explain what is wrong. target is a path, or a function that returns one. */
 function setupSearch(form, target = '/ship/') {
   const input = form.querySelector('input');
   const hint = form.parentElement.querySelector('.search-hint');
@@ -54,7 +54,7 @@ function setupSearch(form, target = '/ship/') {
       input.focus();
       return;
     }
-    location.href = target + imo;
+    location.href = (typeof target === 'function' ? target() : target) + imo;
   });
 }
 
@@ -66,16 +66,52 @@ const ICONS = {
   info: '<svg class="icon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#73838f" stroke-width="3"/><rect x="18" y="17" width="4" height="12" rx="2" fill="#73838f"/><circle cx="20" cy="11.5" r="2.4" fill="#73838f"/></svg>',
 };
 
-const LOGO = '<svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#f4a83a"/><path d="M14 38h36l-6 12H20z" fill="#071a2b"/><path d="M30 12v22M30 14l14 18H30" stroke="#071a2b" stroke-width="4" fill="none" stroke-linejoin="round"/></svg>';
+const LOGO = '<svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0a72c4"/><path d="M14 38h36l-6 12H20z" fill="#fff"/><path d="M30 12v22M30 14l14 18H30" stroke="#fff" stroke-width="4" fill="none" stroke-linejoin="round"/></svg>';
 
-/** The same top bar on every lookup page. */
-function renderTop(el, value = '') {
+// Small line icons (drawn here so no icon font or image has to download).
+const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const UI = {
+  back: svg('<path d="m14.5 5-7 7 7 7"/>'),
+  share: svg('<circle cx="6" cy="12" r="2.4"/><circle cx="17.5" cy="5.5" r="2.4"/><circle cx="17.5" cy="18.5" r="2.4"/><path d="m8.2 10.8 7.1-4M8.2 13.2l7.1 4"/>'),
+  arrow: svg('<path d="M7 17 17 7M9 7h8v8"/>'),
+  home: svg('<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'),
+  ship: svg('<path d="M3 16.5 5 21h14l2-4.5-9-3zM6.5 14.6V9h11v5.6M10 9V5h4v4"/>'),
+  family: svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.3" cy="9.3" r="2.4"/><path d="M16.6 14.3c2.6.3 4.400 2.500 4.400 5.200"/>'),
+  about: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/>'),
+  search: svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'),
+};
+
+/** Share the current page (phone share sheet if there is one, otherwise copy the link). */
+function sharePage(button) {
+  const text = window.shareText || document.title;
+  if (navigator.share) navigator.share({ title: 'Left Aboard', text, url: location.href }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(`${text} ${location.href}`).then(() => { if (button.id === 'share') button.textContent = 'Link copied'; else button.title = 'Link copied'; });
+}
+
+/** The same header on every lookup page: back, name, share, then the search pill. */
+function renderTop(el, value = '', target = '/ship/') {
   el.innerHTML = `<div class="wrap">
-    <div class="bar"><a class="brand" href="/">${LOGO}<span>Left Aboard</span></a><nav><a href="/about">About &amp; limits</a></nav></div>
+    <div class="bar"><a class="round" href="/" aria-label="Back to the globe">${UI.back}</a>
+      <a class="brand" href="/">${LOGO}<span>Left Aboard</span></a>
+      <button class="round" type="button" aria-label="Share this page">${UI.share}</button></div>
     <form class="search" role="search" novalidate>
-      <input type="text" inputmode="numeric" autocomplete="off" aria-label="Ship IMO number" placeholder="IMO number" value="${esc(value)}">
+      <input type="text" inputmode="numeric" autocomplete="off" aria-label="Ship IMO number" placeholder="IMO number, 7 digits" value="${esc(value)}">
       <button type="submit">Check</button>
     </form>
-    <p class="search-hint">7 digits. It never changes, even if the ship's name does.</p></div>`;
-  setupSearch(el.querySelector('form'));
+    <p class="search-hint">The IMO number never changes, even if the ship's name does.</p></div>`;
+  setupSearch(el.querySelector('form'), target);
+  el.querySelector('button.round').addEventListener('click', (e) => sharePage(e.currentTarget));
+}
+
+/** Tab bar at the bottom of every page. With a ship on screen, "Ship" and "Family" switch between its two views. */
+function renderTabs(active, imo) {
+  const ok = imo && /^\d{7}$/.test(imo);
+  const tab = (key, href, label) => `<a href="${href}"${active === key ? ' class="on" aria-current="page"' : ''}>${UI[key]}<span>${label}</span></a>`;
+  const nav = document.createElement('nav');
+  nav.className = 'tabs';
+  nav.setAttribute('aria-label', 'Main');
+  nav.innerHTML = tab('home', '/', 'Home') + tab('ship', ok ? `/ship/${imo}` : '/?go=ship', 'Ship')
+    + `<a class="fab" href="/?go=ship" aria-label="Check another ship">${UI.search}</a>`
+    + tab('family', ok ? `/watch/${imo}` : '/?go=watch', 'Family') + tab('about', '/about', 'About');
+  document.body.appendChild(nav);
 }

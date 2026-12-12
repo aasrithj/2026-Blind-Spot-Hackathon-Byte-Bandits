@@ -3,43 +3,45 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#030b14">
+  <meta name="theme-color" content="#06224d">
   <title>Left Aboard | Check a ship before you board</title>
   <meta name="description" content="6,223 seafarers were abandoned in 2025. 1,125 were Indian. Check a ship before you board: India's verdict, abandonment history, sanctions and movement.">
   <meta property="og:title" content="Left Aboard: check a ship before you board">
   <meta property="og:description" content="The Still Ships: real ships moving across the world, and the abandoned ones that are not.">
   <link rel="icon" href="/img/icon.svg">
+  <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/globe.css">
 </head>
-<body>
+<body class="landing">
   <div id="globe" aria-hidden="true"></div>
 
   <header class="hud">
-    <a class="brand" href="/"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#f4a83a"/><path d="M14 38h36l-6 12H20z" fill="#071a2b"/><path d="M30 12v22M30 14l14 18H30" stroke="#071a2b" stroke-width="4" fill="none" stroke-linejoin="round"/></svg>Left Aboard</a>
-    <nav><a href="/about">About &amp; limits</a></nav>
+    <a class="brand" href="/" id="brand"></a>
+    <span class="chip">The Still Ships</span>
   </header>
 
-  <main class="panel">
-    <p class="kicker">The Still Ships</p>
-    <h1><span class="num">6,223</span> seafarers were abandoned in 2025. <span class="num warm">1,125</span> were Indian.</h1>
+  <main class="sheet">
+    <h1><span class="num">6,223</span> seafarers were abandoned in 2025. <span class="num hot">1,125</span> were Indian.</h1>
     <p class="caption" id="caption">Everything moves. Except them.</p>
+
+    <div class="seg" role="group" aria-label="Who is checking">
+      <button type="button" id="seg-ship" class="on" aria-pressed="true">I'm a seafarer</button>
+      <button type="button" id="seg-watch" aria-pressed="false">I'm family</button>
+    </div>
     <form class="search" id="search" role="search" novalidate>
-      <label for="imo">Check a ship before you board</label>
-      <div class="row">
-        <input id="imo" type="text" inputmode="numeric" autocomplete="off" placeholder="IMO number, e.g. 9164079">
-        <button type="submit">Check</button>
-      </div>
-      <p class="search-hint">7 digits, on your contract and on the ship's hull. Free. Nothing you type is stored.</p>
+      <input id="imo" type="text" inputmode="numeric" autocomplete="off" aria-label="Ship IMO number" placeholder="IMO number, e.g. 9164079">
+      <button type="submit">Check</button>
     </form>
+    <p class="search-hint" id="hint">Check a ship before you board. The 7-digit IMO number is on your contract. Free; nothing you type is stored.</p>
+
+    <ul class="legend">
+      <li><i class="dot cool"></i><span id="feed">Loading ships…</span></li>
+      <li><i class="dot warm"></i><span id="stillcount">Abandoned ships</span></li>
+      <li class="src">Headline figures: ITF, January 2026</li>
+    </ul>
   </main>
 
   <aside class="shipinfo" id="shipinfo" hidden aria-live="polite"></aside>
-
-  <footer class="legend">
-    <span><i class="dot cool"></i><span id="feed">Loading ships…</span></span>
-    <span><i class="dot warm"></i><span id="stillcount">Abandoned ships</span></span>
-    <span class="src">Figures: ITF, January 2026</span>
-  </footer>
 
   <noscript><p style="padding:20px;color:#fff">Left Aboard needs JavaScript for the globe. You can still open <a href="/about">About</a>.</p></noscript>
   <script src="/js/common.js"></script>

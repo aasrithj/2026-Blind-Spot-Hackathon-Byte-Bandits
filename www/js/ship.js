@@ -4,6 +4,7 @@
 const imoParam = document.body.dataset.imo || location.pathname.split('/').pop();
 const cardEl = document.getElementById('card');
 renderTop(document.getElementById('top'), imoParam);
+renderTabs('ship', cleanImo(imoParam));
 
 const VERDICT_TEXT = {
   blacklisted: { title: 'Blacklisted by India', line: 'Indian crew may not be hired for this ship.' },
@@ -12,10 +13,10 @@ const VERDICT_TEXT = {
 };
 
 function banner(level, title, line, src, extra = '') {
-  return `<section class="verdict ${level}" role="status" aria-live="polite">${ICONS[level] || ICONS.info}
+  return `<section class="verdict ${level}" id="sec-india" role="status" aria-live="polite">${ICONS[level] || ICONS.info}
     <div class="title">${title}</div><div class="line">${line}</div>${src ? `<div class="src">${src}</div>` : ''}${extra}</section>`;
 }
-const row = (title, body, count = '') => `<section class="rowcard"><h3><span>${title}</span>${count ? `<span class="count">${count}</span>` : ''}</h3>${body}</section>`;
+const row = (title, body, count = '', id = '') => `<section class="rowcard"${id ? ` id="${id}"` : ''}><h3><span>${title}</span>${count ? `<span class="count">${count}</span>` : ''}</h3>${body}</section>`;
 const demo = (isSample) => (isSample ? ' <span class="badge">Demo data</span>' : '');
 
 // ---- pieces of the card ------------------------------------------------------------------
@@ -27,15 +28,27 @@ function verdictSection(d) {
   else if (d.abandonments.count) src = `Source: ILO/IMO abandonment database (${d.abandonments.count} case${d.abandonments.count > 1 ? 's' : ''}), applied under DGS Order 08/2026${demo(d.abandonments.is_sample)}`;
   else src = `Checked: DGS Order 08/2026 (${niceDate(d.india.as_of)})${d.abandonments.is_sample ? '' : ` and our ILO/IMO snapshot (${niceDate(d.abandonments.as_of)})`}`;
 
-  // Extra warning signs. They are shown next to India's verdict but never change it.
-  const signs = [];
-  const s = d.sanctions;
-  if (s.sanctioned) signs.push(`<span class="sign bad">🚩 Sanctioned by ${s.by.map((b) => flagEmoji(b.code) || esc(b.country)).filter((v, i, a) => a.indexOf(v) === i).join(' ')}</span>`);
-  if (s.shadow_fleet) signs.push('<span class="sign bad">🚩 On the shadow-fleet tracker</span>');
-  const foc = d.flag.listed?.is_flag_of_convenience || d.flag.broadcast?.is_flag_of_convenience;
-  if (foc) signs.push('<span class="sign warn">⚠️ Flag of convenience</span>');
-  if (d.position.found && d.position.stationary && d.position.stationary_hours_observed >= 6) signs.push('<span class="sign warn">⏸ Not moving</span>');
-  return banner(d.verdict.level, t.title, t.line, src, signs.length ? `<div class="signs" style="grid-column:1/-1">${signs.join('')}</div>` : '');
+  return banner(d.verdict.level, t.title, t.line, src);
+}
+
+// Four tiles under the verdict, one per check. They sit next to India's verdict but never change it.
+// "None found" is grey, never green: it means not found in our sources, not safe.
+function tiles(d) {
+  const tile = (cls, icon, value, label, to) => `<a class="tile ${cls}" href="#${to}"><span class="ic" aria-hidden="true">${icon}</span>
+    <span class="val">${value}</span><span class="lab">${label}</span><span class="go">${UI.arrow}</span></a>`;
+  const s = d.sanctions, a = d.abandonments, p = d.position;
+  const india = { blacklisted: ['bad', 'Blacklisted'], restricted: ['warn', 'Restricted'], not_listed: ['none', 'Not listed'] }[d.india.found ? d.india.list : 'not_listed'];
+  const aband = a.count ? ['bad', `${a.count} case${a.count > 1 ? 's' : ''}`] : d.india.found ? ['warn', 'On record'] : ['none', 'None found'];
+  let sanc = ['none', 'None found'];
+  if (!s.available) sanc = ['none', 'Unavailable'];
+  else if (s.sanctioned) sanc = ['bad', 'By ' + s.by.map((b) => flagEmoji(b.code) || esc(b.country)).filter((v, i, arr) => arr.indexOf(v) === i).join(' ')];
+  else if (s.shadow_fleet) sanc = ['bad', 'Shadow fleet'];
+  let move = ['none', 'No position'];
+  if (p.found && p.from_recording) move = ['none', 'Last seen'];
+  else if (p.found) move = p.stationary ? ['warn', 'Not moving'] : ['', 'Moving'];
+  return `<div class="tiles">${tile(india[0], '🇮🇳', india[1], "India's lists", 'sec-india')}
+    ${tile(aband[0], '⚓', aband[1], 'Abandonment' + (a.is_sample && a.count ? ' (demo data)' : ''), 'sec-abandon')}
+    ${tile(sanc[0], '🚩', sanc[1], 'Sanctions', 'sec-sanctions')}${tile(move[0], '📍', move[1], 'Movement', 'sec-move')}</div>`;
 }
 
 function shipSection(d) {
@@ -69,12 +82,12 @@ function abandonmentSection(d) {
   else body += `<p class="src-note">ILO/IMO snapshot taken ${esc(niceDate(a.as_of))}. Reports reach the database late, so recent cases may be missing.</p>`;
   body += '<a class="btn alt" href="https://wwwex.ilo.org/dyn/r/abandonment/seafarers/search?clear=6" target="_blank" rel="noopener">Open the ILO/IMO database</a>';
   const count = a.is_sample && !a.count ? '' : `${a.count} case${a.count === 1 ? '' : 's'}${demo(a.is_sample && a.count)}`;
-  return row('Abandonment history', body, count);
+  return row('Abandonment history', body, count, 'sec-abandon');
 }
 
 function sanctionsSection(d) {
   const s = d.sanctions;
-  if (!s.available) return row('Sanctions', '<p>Sanctions sources are unavailable right now. Showing what we have for the other checks.</p>');
+  if (!s.available) return row('Sanctions', '<p>Sanctions sources are unavailable right now. Showing what we have for the other checks.</p>', '', 'sec-sanctions');
   let body = '';
   if (s.sanctioned) {
     body += `<ul>${s.by.map((b) => `<li>${flagEmoji(b.code)} <b>Sanctioned by ${esc(b.country)}</b>${b.date ? ` since ${esc(niceDate(b.date))}` : ''}
@@ -89,7 +102,7 @@ function sanctionsSection(d) {
   const missing = s.sources.filter((x) => !x.ok).map((x) => x.country);
   if (missing.length) body += `<p class="warn-text">Some sources are unavailable right now (${esc(missing.join(', '))}); showing what we have.</p>`;
   body += `<p class="src-note">Lists checked ${esc(ago(s.updated_at))}: United States (OFAC), United Kingdom, Canada. EU, Japan, Australia, New Zealand and UN lists are not yet included.</p>`;
-  return row('Sanctions', body, s.sanctioned ? `${s.by.length} listing${s.by.length > 1 ? 's' : ''}` : '');
+  return row('Sanctions', body, s.sanctioned ? `${s.by.length} listing${s.by.length > 1 ? 's' : ''}` : '', 'sec-sanctions');
 }
 
 function movementSection(d) {
@@ -108,7 +121,7 @@ function movementSection(d) {
   }
   body += `<p class="src-note">Source: ${esc(p.source)}. Ships can switch their transponder off.</p>
     <a class="btn alt" href="/watch/${esc(d.imo)}">Family view: is it moving?</a>`;
-  return row('Movement', body);
+  return row('Movement', body, '', 'sec-move');
 }
 
 function nextSteps(d) {
@@ -142,17 +155,13 @@ function showInvalid(typed) {
 function showCard(d) {
   let html = '';
   if (!d.imo_check_digit_ok) html += banner('info', 'Check this number', 'Its check digit does not match, so it may be mistyped. Results below are for the number as entered.');
-  html += verdictSection(d) + shipSection(d) + abandonmentSection(d) + sanctionsSection(d) + movementSection(d) + nextSteps(d);
+  html += verdictSection(d) + tiles(d) + shipSection(d) + abandonmentSection(d) + sanctionsSection(d) + movementSection(d) + nextSteps(d);
   html += `<p class="src-note" style="margin:12px 2px">Data as of: India's list ${esc(niceDate(d.india.as_of))} · sanctions ${esc(d.sanctions.updated_at ? ago(d.sanctions.updated_at) : 'not loaded')} · positions ${esc(d.position.mode)}. Not found ≠ safe.</p>`;
   cardEl.innerHTML = html;
   cardEl.removeAttribute('aria-busy');
   document.title = `${d.name || 'IMO ' + d.imo}: ${VERDICT_TEXT[d.verdict.level].title} | Left Aboard`;
-  document.getElementById('share').addEventListener('click', (e) => {
-    const url = `${location.origin}/ship/${d.imo}`;
-    const text = `Left Aboard ship check: ${d.name || 'IMO ' + d.imo} — ${VERDICT_TEXT[d.verdict.level].title}.`;
-    if (navigator.share) navigator.share({ title: 'Left Aboard', text, url }).catch(() => {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(`${text} ${url}`).then(() => { e.target.textContent = 'Link copied'; });
-  });
+  window.shareText = `Left Aboard ship check: ${d.name || 'IMO ' + d.imo} — ${VERDICT_TEXT[d.verdict.level].title}.`;
+  document.getElementById('share').addEventListener('click', (e) => sharePage(e.currentTarget));
 }
 
 async function load() {

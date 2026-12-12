@@ -1,67 +1,57 @@
-/* Landing page: "The Still Ships". Night ocean: near-black navy, cool moving ships, warm still ships. */
-:root { --cool: #9fe3ff; --warm: #ffb347; --hot: #ff6b4a; --ink: #e9f3fa; --dim: #8fa6b8;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
-  --mono: ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace; }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; }
-body { background: #030b14; color: var(--ink); font-family: var(--sans); overflow: hidden; }
+/* Landing page: "The Still Ships". Loaded after app.css.
+   Deep-sea blue behind a night globe; a white sheet carries the headline and the search. */
+body.landing { background: linear-gradient(180deg, #051c40 0%, #0a4a96 55%, #2f9ce6 100%) fixed; overflow: hidden; padding-bottom: 0; height: 100vh; height: 100dvh; }
 #globe { position: fixed; inset: 0; }
-a { color: var(--cool); }
 
 .hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center;
   padding: calc(14px + env(safe-area-inset-top)) 20px 0; z-index: 3; pointer-events: none; }
 .hud a { pointer-events: auto; }
-.brand { display: inline-flex; align-items: center; gap: 9px; color: #fff; font-weight: 700; font-size: 19px; text-decoration: none; }
-.hud nav a { font-size: 15px; color: #cfe3f1; }
+.hud .brand { color: #fff; }
+.hud .brand svg rect { fill: #fff; } .hud .brand svg path { fill: #0a72c4; stroke: #0a72c4; }
+.chip { font-size: 12.5px; letter-spacing: 2px; text-transform: uppercase; color: #d7ecff; background: rgba(255,255,255,.14); border-radius: 999px; padding: 6px 12px; }
 
-.panel { position: fixed; left: 20px; bottom: 64px; width: min(440px, calc(100vw - 40px)); z-index: 3;
-  background: linear-gradient(180deg, rgba(3,11,20,.55), rgba(3,11,20,.82)); border: 1px solid rgba(159,227,255,.14);
-  border-radius: 16px; padding: 18px; backdrop-filter: blur(6px); }
-.kicker { font-size: 12.5px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--dim); }
-h1 { font-size: 25px; line-height: 1.22; font-weight: 650; margin: 6px 0 4px; }
-.num { font-family: var(--mono); font-variant-numeric: tabular-nums; color: #fff; }
-.num.warm { color: var(--warm); }
-.caption { font-size: 17px; color: var(--warm); min-height: 26px; opacity: 0; transition: opacity 2.5s ease; }
+/* The white sheet */
+.sheet { position: fixed; z-index: 4; left: 24px; bottom: 118px; width: 440px; padding: 22px; background: rgba(255,255,255,.96); border-radius: 28px; box-shadow: 0 18px 50px rgba(3, 20, 50, .35); }
+.sheet h1 { font-size: 26px; line-height: 1.22; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--blue); }
+.num.hot { color: #c2410c; }
+.caption { font-size: 17px; font-weight: 600; color: var(--blue-deep); min-height: 26px; margin-top: 4px; opacity: 0; transition: opacity 2.5s ease; }
 .caption.on { opacity: 1; }
 
-.search { margin-top: 10px; }
-.search label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
-.search .row { display: flex; gap: 8px; }
-.search input { flex: 1; min-width: 0; height: 50px; padding: 0 12px; border-radius: 10px; border: 2px solid transparent;
-  background: #fff; color: #14212b; font: 600 18px var(--mono); }
-.search input::placeholder { font-weight: 400; font-size: 15px; color: #7b8a98; }
-.search input:focus { outline: none; border-color: var(--warm); }
-.search button { height: 50px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--warm); color: #071a2b; font: 700 17px var(--sans); cursor: pointer; }
-.search button:focus-visible, a:focus-visible { outline: 3px solid var(--cool); outline-offset: 2px; }
-.search-hint { font-size: 13px; color: var(--dim); margin-top: 6px; }
+/* Seafarer / family switch */
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--sky); border-radius: 999px; padding: 4px; margin: 12px 0 10px; }
+.seg button { height: 42px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 600 15.5px var(--sans); cursor: pointer; }
+.seg button.on { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(10,114,196,.35); }
+.sheet .search { box-shadow: none; border: 1.5px solid var(--line); }
+.sheet .search input { font-size: 18px; }
+
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: baseline; }
+.dot.cool { background: #58b7ee; }
+.dot.warm { background: #f59a23; }
 
 /* Card for the abandoned ship you hovered or tapped */
-.shipinfo { position: fixed; right: 20px; top: 70px; width: min(320px, calc(100vw - 40px)); z-index: 4;
-  background: rgba(8,20,33,.93); border: 1px solid rgba(255,179,71,.4); border-radius: 14px; padding: 14px; }
-.shipinfo h2 { font-size: 18px; padding-right: 26px; }
-.shipinfo .day { font: 700 30px var(--mono); color: var(--warm); font-variant-numeric: tabular-nums; margin: 4px 0; }
-.shipinfo .clock { font: 500 15px var(--mono); color: var(--dim); }
-.shipinfo p { font-size: 14.5px; margin-top: 6px; color: #d6e4ee; }
-.shipinfo .small { font-size: 12.5px; color: var(--dim); }
-.shipinfo a.go { display: inline-block; margin-top: 10px; padding: 9px 14px; border-radius: 9px; background: var(--warm); color: #071a2b; font-weight: 700; text-decoration: none; }
-.shipinfo button { position: absolute; top: 6px; right: 8px; background: none; border: 0; color: var(--dim); font-size: 22px; cursor: pointer; padding: 6px; }
+.shipinfo { position: fixed; right: 24px; top: 74px; width: min(330px, calc(100vw - 32px)); z-index: 6; background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 18px 50px rgba(3, 20, 50, .4); }
+.shipinfo h2 { font-size: 19px; margin: 0; padding-right: 30px; }
+.shipinfo .day { font: 700 32px var(--mono); color: #c2410c; font-variant-numeric: tabular-nums; margin: 4px 0 0; }
+.shipinfo .clock { font: 500 14.5px var(--mono); color: var(--muted); }
+.shipinfo p { font-size: 14.5px; margin-top: 8px; }
+.shipinfo .small { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.shipinfo .close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; background: var(--sky); border: 0; color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
 
 /* "Day 214" labels that sit on the globe */
-.daylabel { font: 600 11px var(--mono); color: var(--warm); text-shadow: 0 0 6px #000, 0 0 2px #000; white-space: nowrap;
-  transform: translate(8px, -8px); pointer-events: none; opacity: .9; }
+.daylabel { font: 600 11px var(--mono); color: #ffc46b; text-shadow: 0 0 6px #000, 0 0 2px #000; white-space: nowrap; transform: translate(8px, -8px); pointer-events: none; }
 
-.legend { position: fixed; left: 20px; right: 20px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 3; display: flex; flex-wrap: wrap; gap: 6px 18px;
-  font-size: 13px; color: var(--dim); }
-.legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-.dot.cool { background: var(--cool); box-shadow: 0 0 6px var(--cool); }
-.dot.warm { background: var(--warm); box-shadow: 0 0 6px var(--warm); }
-.legend .src { margin-left: auto; }
-
-@media (max-width: 700px) {
-  .panel { left: 12px; right: 12px; width: auto; bottom: 100px; padding: 14px; }
-  h1 { font-size: 20px; }
-  .legend { left: 12px; right: 12px; font-size: 12px; gap: 4px 12px; }
-  .legend .src { margin-left: 0; }
-  .shipinfo { right: 12px; left: 12px; width: auto; top: 58px; }
+@media (max-width: 699px) {
+  /* Phone: globe on top, sheet docked above the tab bar */
+  #globe { inset: 0 0 auto 0; height: 50vh; }
+  .sheet { left: 0; right: 0; bottom: 0; width: auto; border-radius: 28px 28px 0 0; padding: 18px 16px calc(96px + env(safe-area-inset-bottom)); max-height: 78vh; overflow-y: auto; }
+  .sheet h1 { font-size: 21px; }
+  .caption { font-size: 15.5px; min-height: 23px; }
+  .search-hint { font-size: 13px; }
+  .legend { font-size: 12px; margin-top: 8px; padding-top: 8px; }
+  .legend .src { display: none; }
+  .shipinfo { left: 16px; right: 16px; width: auto; top: 62px; }
+  .tabs { box-shadow: none; border-top: 1px solid var(--line); border-radius: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .caption { transition: none; } }

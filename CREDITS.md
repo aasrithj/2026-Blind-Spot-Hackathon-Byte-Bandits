@@ -14,7 +14,7 @@ Everything in Left Aboard that we did not write ourselves, with its licence.
 | [pdfjs-dist](https://mozilla.github.io/pdf.js/) (Mozilla PDF.js) | Text-layer PDF parser (`scripts/parse-india-pdf.js`) | Apache-2.0 |
 | [globe.gl](https://github.com/vasturiano/globe.gl) with [three.js](https://threejs.org) | The landing-page globe | MIT |
 | [Capacitor](https://capacitorjs.com) | Android shell that came with the hackathon starter template (not used by the web app) | MIT |
-| macOS Vision framework | OCR of the scanned order (`scripts/ocr-pdf.swift`), run once on a team laptop | Part of macOS |
+| macOS built-in text recognition (Vision) | One-time OCR of the scanned order on a laptop; its output is `data/raw/dgs-order-08-2026.ocr.json`. The helper used for that run is not part of the project, which is HTML, CSS and JavaScript only | Part of macOS |
 
 ## Data
 
@@ -38,7 +38,8 @@ Everything in Left Aboard that we did not write ourselves, with its licence.
 | --- | --- | --- |
 | `www/img/earth-dark.jpg` | [three-globe](https://github.com/vasturiano/three-globe) example images | MIT (repository) |
 | `www/img/logo.svg` | Made by the team | **TODO team: name the tool used (for example Canva) and confirm its licence allows this use** |
-| `www/img/icon.svg`, verdict icons | Drawn in code for this project | Ours |
+| `www/img/icon.svg`, verdict and tab-bar icons | Drawn in code for this project | Ours |
+| Visual style (light blue, rounded white cards, bottom tab bar) | Inspired by a mobile app design concept the team used as a reference. No code, images or assets were copied from it | **TODO team: name the designer or link the reference** |
 | Hackathon starter template (`android/`, `capacitor.config.json`, `.github/`) | Blind Spot organisers | As provided |
 
 ## AI tools

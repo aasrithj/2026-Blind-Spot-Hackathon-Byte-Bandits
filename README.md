@@ -100,7 +100,7 @@ Every response says where its data came from, how old it is, and whether it is s
 
 ### How the India list was extracted
 
-The official order is a scanned PDF. Its built-in text layer misreads digits, so `scripts/parse-india-pdf.js` (which reads the text layer) cannot be used on it. Instead `scripts/ocr-pdf.swift` re-reads each page with macOS's text recognition and `scripts/parse-india-ocr.js` rebuilds the table rows from the position of each piece of text. Result: 278 restricted + 88 blacklisted = 366 ships, the same as the order states. All 366 IMO numbers pass the IMO check digit, and there are no duplicates. `npm test` re-checks this.
+The official order is a scanned PDF. Its built-in text layer misreads digits, so `scripts/parse-india-pdf.js` (which reads the text layer) cannot be used on it. Instead each page was re-read once with macOS's built-in text recognition (output saved in `data/raw/dgs-order-08-2026.ocr.json`), and `scripts/parse-india-ocr.js` rebuilds the table rows from the position of each piece of text. Result: 278 restricted + 88 blacklisted = 366 ships, the same as the order states. All 366 IMO numbers pass the IMO check digit, and there are no duplicates. `npm test` re-checks this.
 
 ## Run it locally
 

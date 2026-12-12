@@ -15,16 +15,17 @@ const DEG_PER_KNOT = 0.16;                   // how far a ship drifts per cycle,
 const el = document.getElementById('globe');
 const globe = new Globe(el, { animateIn: !CALM })
   .globeImageUrl('/img/earth-dark.jpg')
-  .backgroundColor('#030b14')
-  .atmosphereColor('#4fb4e0')
+  .backgroundColor('rgba(0,0,0,0)')        // the page's blue gradient shows through
+  .atmosphereColor('#8fd3ff')
   .atmosphereAltitude(0.17)
-  .pointOfView({ lat: 14, lng: 62, altitude: SMALL ? 2.9 : 2.1 });      // start over the Arabian Sea
+  .width(el.clientWidth).height(el.clientHeight)
+  .pointOfView({ lat: 14, lng: 62, altitude: SMALL ? 2.2 : 2.1 });      // start over the Arabian Sea
 
 const controls = globe.controls();
 controls.autoRotate = !CALM;
 controls.autoRotateSpeed = 0.35;
 controls.enableZoom = !SMALL;   // on phones, do not trap the finger in a zoom gesture
-window.addEventListener('resize', () => globe.width(window.innerWidth).height(window.innerHeight));
+window.addEventListener('resize', () => globe.width(el.clientWidth).height(el.clientHeight));
 
 // ---- moving ships ------------------------------------------------------------------------
 // Each ship: { lat0, lon0 (real position), dLat, dLon (drift per cycle), phase (so they don't all restart together) }
@@ -69,9 +70,9 @@ function applyParticles() {
     .particlesSizeAttenuation(false)
     .particlesSize((d) => (d.kind === 'anchor' ? 1.2 : Math.max(0.8, 2.2 - d.step * 0.5)))
     .particlesColor((d) => {
-      if (d.kind === 'anchor') return 'rgba(120,170,200,0.28)';
+      if (d.kind === 'anchor') return 'rgba(170,205,235,0.32)';
       const a = (dimmed ? 0.55 : 0.95) * (1 - d.step * 0.27);
-      return `rgba(159,227,255,${a.toFixed(2)})`;
+      return `rgba(214,240,255,${a.toFixed(2)})`;
     });
 }
 
@@ -114,12 +115,12 @@ function showShip(s) {
     : s.position_source === 'country' ? 'Exact port not located; shown in the country where it was reported.'
     : 'Shown at the port where the abandonment was reported. It may have left since.';
   const status = s.status === 'unresolved' ? 'Case unresolved.' : s.status === 'unknown' ? "India's list does not say whether the case was resolved." : `Case ${esc(s.status)}.`;
-  info.innerHTML = `<button type="button" aria-label="Close">×</button>
+  info.innerHTML = `<button type="button" class="close" aria-label="Close">×</button>
     <h2>${esc(s.name)}</h2><p class="small">IMO ${esc(s.imo)}${s.flag && s.flag !== 'NA' ? ' · ' + esc(s.flag) : ''}</p>
     <div class="day">Day <span id="daynum"></span></div><div class="clock" id="dayclock"></div>
     <p>Abandonment reported ${esc(niceDate(s.date))}${s.port && s.port !== 'NA' ? ' at ' + esc(s.port) : ''}${s.seafarers ? `, ${esc(s.seafarers)} seafarers` : ''}. ${status}</p>
     <p class="small">${where} Source: ${esc(s.source)}.</p>
-    <a class="go" href="/ship/${esc(s.imo)}">Open ship check</a>`;
+    <a class="btn" href="/ship/${esc(s.imo)}">Open ship check</a>`;
   info.hidden = false;
   info.querySelector('button').addEventListener('click', () => showShip(null));
   tick();
@@ -145,7 +146,7 @@ async function loadStill() {
     label.textContent = `${ships.length} ships with a reported abandonment (${from})`;
     globe.pointsData(ships)
       .pointLat('lat').pointLng('lon').pointAltitude(0.012).pointRadius(SMALL ? 0.42 : 0.3)
-      .pointColor((s) => (s.status === 'unresolved' ? '#ff6b4a' : '#ffb347'))
+      .pointColor((s) => (s.status === 'unresolved' ? '#ff7a45' : '#ffb347'))
       .pointsMerge(false)
       .pointLabel((s) => `<div class="daylabel" style="transform:none">${esc(s.name)} · Day ${s.days_since_reported}</div>`)
       .onPointHover((s) => { el.style.cursor = s ? 'pointer' : ''; if (s && !SMALL) showShip(s); })
@@ -171,4 +172,27 @@ setTimeout(() => {
   document.getElementById('caption').classList.add('on');
 }, CALM ? 0 : 3500);
 
-setupSearch(document.getElementById('search'));
+// ---- search: a seafarer goes to the ship check, a family member to the simpler "is it moving?" view ----
+document.getElementById('brand').innerHTML = `${LOGO}<span>Left Aboard</span>`;
+let who = 'ship';
+const HINTS = {
+  ship: 'Check a ship before you board. The 7-digit IMO number is on your contract. Free; nothing you type is stored.',
+  watch: "See if your relative's ship is still moving. Ask them for the 7-digit IMO number on their contract.",
+};
+function setWho(next, focus) {
+  who = next;
+  for (const k of ['ship', 'watch']) {
+    const b = document.getElementById('seg-' + k);
+    b.classList.toggle('on', k === who);
+    b.setAttribute('aria-pressed', String(k === who));
+  }
+  document.getElementById('hint').textContent = HINTS[who];
+  if (focus) document.getElementById('imo').focus();
+}
+document.getElementById('seg-ship').addEventListener('click', () => setWho('ship', true));
+document.getElementById('seg-watch').addEventListener('click', () => setWho('watch', true));
+setupSearch(document.getElementById('search'), () => (who === 'watch' ? '/watch/' : '/ship/'));
+// The tab bar's "Ship", "Family" and search buttons arrive here as /?go=ship or /?go=watch.
+const go = new URLSearchParams(location.search).get('go');
+if (go === 'ship' || go === 'watch') setWho(go, true);
+renderTabs('home');
