@@ -95,7 +95,7 @@ Seafarers often have an old Android phone and a few megabytes of data, so the pa
 | --- | --- |
 | Home | about 26 KB (14 KB of that is the logo) |
 | A ship check | about 15 KB |
-| Ships list | about 17 KB |
+| Ships list | about 13 KB |
 | Globe | about 0.6 MB, so it is opt-in on weak phones |
 
 - No frameworks and no web fonts. Icons are a few lines of inline SVG.
