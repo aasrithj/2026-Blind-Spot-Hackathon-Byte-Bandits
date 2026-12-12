@@ -16,6 +16,11 @@ const FIELDS = {
   seafarers: [/number.*seafarer/, /seafarers/, /crew.?size/, /no\.? of/],
   nationality: [/nationalit/],
   status: [/status/],
+  // Optional extras (present in CSVs made by scripts/ilo-console-scraper.js)
+  case_id: [/case.?id/, /abandonment.?id/],
+  vessel_type: [/vessel.?type/, /ship.?type/],
+  notified: [/notified/],
+  reported_by: [/reported.?by/],
 };
 
 function mapHeaders(headers) {
@@ -58,6 +63,10 @@ function main() {
       seafarers: Number.isFinite(n) ? n : null,
       nationality: map.nationality ? r[map.nationality] || null : null,
       status: map.status ? r[map.status] || null : null,
+      case_id: map.case_id ? r[map.case_id] || null : null,
+      vessel_type: map.vessel_type ? r[map.vessel_type] || null : null,
+      notified: map.notified ? r[map.notified] || null : null,
+      reported_by: map.reported_by ? r[map.reported_by] || null : null,
       imo_check_digit_ok: isValidImo(imo),
     });
   }

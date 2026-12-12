@@ -1,10 +1,20 @@
-// Left Aboard API: India's restricted/blacklisted ships + ILO/IMO abandonment cases.
-// Start: npm start   (then open http://localhost:3001/api/check?imo=9417490)
+// Left Aboard: API + website in one Express server.
+//   India's restricted/blacklisted ships + ILO/IMO abandonment cases (our two own APIs),
+//   sanctions (US, UK, Canada, GUR tracker), flag of convenience, and live ship positions.
+// Start: npm start   (then open http://localhost:3001  or  /api/check?imo=9417490)
+// Privacy: there is no request logging, no accounts and no database. Lookups are not stored.
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const { cleanImo, isValidImo } = require('./lib/imo');
+const { isFlagOfConvenience, flagFromMmsi, flagSources } = require('./lib/flags');
+const { refreshSanctions, loadSanctionsSnapshot, sanctionsFor, sanctionsStatus } = require('./lib/sanctions');
+const { startAis, liveSnapshot, positionFor, aisStatus } = require('./lib/ais');
+const { stillShips } = require('./lib/stillShips');
+
+// Read AISSTREAM_API_KEY (and PORT) from a local .env file if there is one. The file is in .gitignore.
+try { process.loadEnvFile(path.join(__dirname, '.env')); } catch { /* no .env file: fine */ }
 
 const DATA = path.join(__dirname, 'data');
 
@@ -32,7 +42,10 @@ function loadData() {
 }
 loadData();
 
-const meta = (d) => ({ source: d.source, source_url: d.source_url, is_sample: !!d.is_sample });
+const meta = (d) => ({
+  source: d.source, source_url: d.source_url, is_sample: !!d.is_sample,
+  as_of: d.order_date || d.snapshot_at || null, // the date the data describes (order date / snapshot date)
+});
 
 // Reads ?imo= and stops the request with a clear error if it's not usable
 function readImo(req, res) {
@@ -65,6 +78,8 @@ app.get('/api/health', (req, res) => {
     ok: true,
     india: { ...meta(india), ships: india.ships.length },
     abandonments: { ...meta(ilo), cases: ilo.cases.length },
+    sanctions: sanctionsStatus(),
+    positions: aisStatus(),
   });
 });
 
@@ -107,10 +122,95 @@ app.get('/api/check', (req, res) => {
     imo,
     imo_check_digit_ok: isValidImo(imo),
     verdict: indiaVerdict(imo),
-    india: { found: !!ship, list: ship?.list || null, name: ship?.name || null, ...meta(india) },
+    name: ship?.name || cases[0]?.ship_name || sanctionsFor(imo).listed_name || positionFor(imo).name || null,
+    india: {
+      found: !!ship, list: ship?.list || null, name: ship?.name || null,
+      annexure: ship ? (ship.list === 'blacklisted' ? 'II' : 'I') : null,
+      // Port and date of the last case known to India's regulator (from the order's table)
+      port: ship?.port || null, abandonment_date: ship?.abandonment_date || null, date_note: ship?.date_note || null,
+      imo_check_digit_ok: ship ? ship.imo_check_digit_ok !== false : null,
+      ...meta(india),
+    },
     abandonments: { count: cases.length, latest: cases[0] || null, cases, ...meta(ilo) },
+    sanctions: sanctionsFor(imo),
+    flag: flagBlock(imo, ship, cases),
+    position: positionFor(imo),
   });
 });
+
+// Flag for the risk card. Two possible sources, shown separately because they can disagree
+// (a ship that changes flag after an abandonment is itself worth noticing):
+//   listed    = the flag written in India's order or the latest ILO case ("flag at abandonment")
+//   broadcast = the flag implied by the ship's MMSI radio identity, if we have heard it on AIS
+function flagBlock(imo, ship, cases) {
+  const listedName = [cases[0]?.flag, ship?.flag].find((f) => f && !/^(na|n\/a)$/i.test(f)) || null;
+  const pos = positionFor(imo);
+  const broadcast = pos.found ? flagFromMmsi(pos.mmsi) : null;
+  return {
+    listed: listedName ? { country: listedName, is_flag_of_convenience: isFlagOfConvenience(listedName), from: cases[0]?.flag ? 'ILO/IMO case record' : 'India DGS Order 08/2026' } : null,
+    broadcast: broadcast && broadcast.country ? { ...broadcast, from: 'MMSI heard on AIS (may be wrong or out of date)' } : null,
+    sources: flagSources,
+  };
+}
+
+// Sanctions for one ship: US (OFAC), UK, Canada + Ukraine's GUR shadow-fleet tracker
+app.get('/api/sanctions', (req, res) => {
+  const imo = readImo(req, res); if (!imo) return;
+  res.json(sanctionsFor(imo));
+});
+
+// Flag country from an MMSI (first 3 digits = ITU "MID"), and whether ITF lists it as a flag of convenience
+app.get('/api/flag', (req, res) => {
+  const flag = flagFromMmsi(req.query.mmsi);
+  if (!flag) return res.status(400).json({ error: 'Give a 9-digit MMSI, e.g. ?mmsi=352001234' });
+  res.json({ ...flag, sources: flagSources });
+});
+
+// Last known position of one ship (from the aisstream.io cache or the recorded fallback)
+app.get('/api/position', (req, res) => {
+  const imo = readImo(req, res); if (!imo) return;
+  res.json(positionFor(imo));
+});
+
+// Snapshot of ship positions for the globe (at most 8,000 points). The browser polls this.
+app.get('/api/live', (req, res) => {
+  const limit = Math.min(parseInt(req.query.limit, 10) || 8000, 8000);
+  res.set('Cache-Control', 'public, max-age=5').json(liveSnapshot(limit));
+});
+
+// Abandoned ships for the globe, unresolved first. Rebuilt at most once a minute.
+let stillCache = { at: 0, body: null };
+app.get('/api/still-ships', (req, res) => {
+  if (Date.now() - stillCache.at > 60000) {
+    const ships = stillShips(india, ilo);
+    stillCache = { at: Date.now(), body: {
+      count: ships.length,
+      list_source: ilo.is_sample ? meta(india) : meta(ilo),
+      note: 'Ships are placed at their live AIS position when we have one (position_source "ais"), otherwise at the port where the abandonment was reported (position_source "port"). A ship shown at a port may have left since. days_since_reported counts from the reported abandonment date; it does not mean the case is still open unless status says "unresolved".',
+      ships,
+    } };
+  }
+  res.json(stillCache.body);
+});
+
+// ---- Website -------------------------------------------------------------------------
+// The front end is plain HTML/CSS/JS in www/. The lookup pages do not load the globe library.
+const WWW = path.join(__dirname, 'www');
+// globe.gl is only used by the landing page; serve its browser build straight from node_modules.
+app.get('/vendor/globe.gl.min.js', (req, res) => res.sendFile(path.join(__dirname, 'node_modules', 'globe.gl', 'dist', 'globe.gl.min.js')));
+app.use(express.static(WWW, { extensions: ['html'] }));
+
+// /ship/9417490 and /watch/9417490: send the page with link-preview text filled in,
+// so a link pasted into WhatsApp shows "Left Aboard: check IMO 9417490 before you board".
+function sendShipPage(file) {
+  const template = fs.readFileSync(path.join(WWW, file), 'utf8');
+  return (req, res) => {
+    const imo = cleanImo(req.params.imo) || '';
+    res.type('html').send(template.replaceAll('{{IMO}}', imo));
+  };
+}
+app.get('/ship/:imo', sendShipPage('ship.html'));
+app.get('/watch/:imo', sendShipPage('watch.html'));
 
 const PORT = process.env.PORT || 3001;
 if (require.main === module) {
@@ -119,6 +219,13 @@ if (require.main === module) {
     if (india.is_sample) console.warn('India data: SAMPLE. Run scripts/parse-india-pdf.js on the real order.');
     if (ilo.is_sample) console.warn('ILO data: SAMPLE. Run scripts/import-ilo-csv.js on your snapshot.');
   });
+  // Sanctions: answer from the saved snapshot straight away, then refresh now and every 6 hours.
+  loadSanctionsSnapshot();
+  const refresh = () => refreshSanctions().catch((e) => console.warn('[sanctions] refresh failed:', e.message));
+  refresh();
+  setInterval(refresh, 6 * 60 * 60 * 1000).unref();
+  // Live ship positions (needs AISSTREAM_API_KEY; falls back to data/recorded-ais.json).
+  startAis();
 }
 
 module.exports = { app, loadData, indiaVerdict };
