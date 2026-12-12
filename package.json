@@ -1,5 +1,25 @@
 {
+  "name": "left-aboard",
+  "version": "1.0.0",
+  "description": "Left Aboard API: India restricted/blacklisted ships + ILO/IMO abandonment cases",
+  "main": "server.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/run.js",
+    "parse:india": "node scripts/parse-india-pdf.js",
+    "import:ilo": "node scripts/import-ilo-csv.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
   "dependencies": {
+    "cors": "^2.8.6",
+    "csv-parse": "^7.0.3",
+    "express": "^5.3.0",
+    "pdfjs-dist": "^4.10.38",
     "@capacitor/android": "^9.2.0",
     "@capacitor/core": "^9.2.0"
   },

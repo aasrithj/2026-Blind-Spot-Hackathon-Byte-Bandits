@@ -1,0 +1,167 @@
+{
+ "source": "OpenStreetMap Nominatim (© OpenStreetMap contributors, ODbL)",
+ "ports": {
+  "Nias Island, Indonesia": [
+   1.04,
+   97.65
+  ],
+  "Mumbai, India": [
+   19.05,
+   72.87
+  ],
+  "Zwijndrecht, Netherlands": [
+   51.82,
+   4.61
+  ],
+  "Monfalcone, Italy": [
+   45.8,
+   13.53
+  ],
+  "Sharjah, United Arab Emirates": [
+   24.98,
+   56.25
+  ],
+  "Mersin, Türkiye": [
+   36.8,
+   34.63
+  ],
+  "Tasucu, Türkiye": [
+   36.32,
+   33.88
+  ],
+  "Khor Al Fakkan, United Arab Emirates": [
+   25.35,
+   56.35
+  ],
+  "Istanbul, Türkiye": [
+   41.01,
+   28.98
+  ],
+  "Kolkata, India": [
+   22.57,
+   88.36
+  ],
+  "En-route to Port Tewfik, Egypt": [
+   26.25,
+   29.27,
+   "country"
+  ],
+  "Bushehr, Iran (Islamic Republic ot)": [
+   28.89,
+   51.32
+  ],
+  "Musaffah, United Arab Emirates": [
+   24.37,
+   54.5
+  ],
+  "Hulhumale, Maldives": [
+   4.21,
+   73.54
+  ],
+  "Uniye Anchorage, Türkiye": [
+   39.29,
+   35.23,
+   "country"
+  ],
+  "Hamriyah, United Arab Emirates": [
+   25.46,
+   55.48
+  ],
+  "Bandar Abbas, Iran (Islamic Republic of)": [
+   27.18,
+   56.29
+  ],
+  "Bandar Abbas, Iran": [
+   27.18,
+   56.29
+  ],
+  "Harper, Liberia": [
+   4.38,
+   -7.71
+  ],
+  "Mangalore, India": [
+   12.87,
+   74.84
+  ],
+  "Kharg Island, Iran (Islamic Republic of)": [
+   29.24,
+   50.31
+  ],
+  "Ashdod, Israel": [
+   31.8,
+   34.65
+  ],
+  "Onne, Nigeria": [
+   4.72,
+   7.15
+  ],
+  "Kokkola, Finland": [
+   63.84,
+   23.13
+  ],
+  "Suez, Egypt": [
+   29.97,
+   32.54
+  ],
+  "Fujairah, United Arab Emirates": [
+   25.41,
+   56.23
+  ],
+  "Sharjah anchorage, United Arab Emirates": [
+   24.98,
+   56.25
+  ],
+  "Haifa, Israel": [
+   32.82,
+   35
+  ],
+  "Al Hamriyah, United Arab Emirates": [
+   25.46,
+   55.51
+  ],
+  "Djibouti, Djibouti": [
+   11.59,
+   43.15
+  ],
+  "Bushehr, Iran (Islamic Republic of)": [
+   28.89,
+   51.32
+  ],
+  "Savona, Italy": [
+   44.23,
+   8.25
+  ],
+  "Alexandria, Egypt": [
+   31.2,
+   29.9
+  ],
+  "Durres, Albania": [
+   41.31,
+   19.45
+  ],
+  "Bandar Dayyer, Iran": [
+   27.84,
+   51.94
+  ],
+  "Damman, Saudi Arabia": [
+   26.44,
+   50.1
+  ],
+  "Dammam, Saudi Arabia": [
+   26.44,
+   50.1
+  ],
+  "Samsun anchorage, Türkiye": [
+   41.23,
+   35.97
+  ],
+  "Dubai, United Arab Emirates": [
+   25.07,
+   55.19
+  ],
+  "Kalymnos, Greece": [
+   37,
+   26.99
+  ]
+ }
+}

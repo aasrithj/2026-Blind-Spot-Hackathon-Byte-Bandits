@@ -1,0 +1,14 @@
+{
+  "source": "SAMPLE ONLY: first 7 rows of India DGS draft circular dated 05.09.2025. Replace by running scripts/parse-india-pdf.js on Order No. 08 of 2026.",
+  "source_url": "https://betadgs.dgshipping.gov.in/download/1765452068_693aa924dac7c_202509050615096964123draftcircularxxof2025-blacklistingoftheforeignvesselsforemployementofindianseafarers.pdf",
+  "is_sample": true,
+  "ships": [
+    { "imo": "7205910", "name": "KEVALAY QUEEN", "list": "blacklisted" },
+    { "imo": "9124885", "name": "SV CLOVER", "list": "blacklisted" },
+    { "imo": "9146091", "name": "Lord 17", "list": "blacklisted" },
+    { "imo": "9417490", "name": "Arabian Energy", "list": "blacklisted" },
+    { "imo": "9119933", "name": "RT 10", "list": "blacklisted" },
+    { "imo": "9190274", "name": "OXIN", "list": "blacklisted" },
+    { "imo": "9615494", "name": "HIMS 11", "list": "blacklisted" }
+  ]
+}
