@@ -195,4 +195,4 @@ setupSearch(document.getElementById('search'), () => (who === 'watch' ? '/watch/
 // The tab bar's "Ship", "Family" and search buttons arrive here as /?go=ship or /?go=watch.
 const go = new URLSearchParams(location.search).get('go');
 if (go === 'ship' || go === 'watch') setWho(go, true);
-renderTabs('home');
+renderTabs('globe');

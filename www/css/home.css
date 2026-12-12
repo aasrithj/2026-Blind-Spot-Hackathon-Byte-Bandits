@@ -1,0 +1,25 @@
+/* Landing page. Loaded after app.css. Sky-blue hero with the logo, a wave, then one headline and the search. */
+body.home { background: #fff; }
+.hero { position: relative; height: 44vh; min-height: 250px; background: linear-gradient(170deg, #eaf5fe 0%, #c4e3fa 55%, #86c8f4 100%); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.hero img { width: min(74vw, 44vh, 360px); height: auto; mix-blend-mode: multiply; margin-bottom: 20px; }   /* multiply hides the logo file's white backing */
+.hero .wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 70px; }
+
+.pitch { max-width: 520px; margin: 0 auto; padding: 6px 22px 0; }
+.pitch h1 { font-size: 32px; line-height: 1.12; font-weight: 700; letter-spacing: -.3px; }
+.pitch .sub { color: var(--muted); font-size: 17px; margin: 8px 0 18px; }
+.pitch .search { border: 1.5px solid var(--line); }
+.pitch .search button { width: 48px; padding: 0; font-size: 24px; line-height: 1; background: var(--ink); }   /* round arrow button */
+
+.stats { display: flex; gap: 10px; margin-top: 18px; min-height: 64px; }
+.stat { flex: 1; background: var(--sky); border-radius: 18px; padding: 10px 14px; text-decoration: none; color: var(--ink); }
+.stat b { display: block; font: 700 24px var(--mono); }
+.stat span { font-size: 13.5px; color: var(--muted); }
+.stat.bad b { color: var(--red); }
+.stat.warn b { color: #8a4b00; }
+.more { display: inline-block; margin-top: 16px; font-weight: 600; font-size: 15.5px; }
+
+@media (min-width: 700px) {
+  .hero { height: 48vh; }
+  .pitch { text-align: center; }
+  .pitch h1 { font-size: 40px; }
+}

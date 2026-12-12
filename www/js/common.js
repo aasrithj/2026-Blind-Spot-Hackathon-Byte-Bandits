@@ -91,7 +91,7 @@ function sharePage(button) {
 /** The same header on every lookup page: back, name, share, then the search pill. */
 function renderTop(el, value = '', target = '/ship/') {
   el.innerHTML = `<div class="wrap">
-    <div class="bar"><a class="round" href="/" aria-label="Back to the globe">${UI.back}</a>
+    <div class="bar"><a class="round" href="/" aria-label="Back to the start page">${UI.back}</a>
       <a class="brand" href="/">${LOGO}<span>Left Aboard</span></a>
       <button class="round" type="button" aria-label="Share this page">${UI.share}</button></div>
     <form class="search" role="search" novalidate>
