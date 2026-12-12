@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071a2b">
+  <title>About, sources and limits | Left Aboard</title>
+  <meta name="description" content="What Left Aboard is, where its data comes from, how old it is, and what it cannot do.">
+  <link rel="icon" href="/img/icon.svg">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <header class="top" id="top"></header>
+  <main class="wrap prose">
+    <img src="/img/logo.svg" alt="Left Aboard logo: a ship listing in the water" width="220" height="220" style="display:block;margin:0 auto 4px;max-width:60%">
+    <h1>About Left Aboard</h1>
+    <p style="margin-top:10px">Left Aboard is a free tool that helps Indian seafarers check a ship before they sign a contract. India has the most abandoned seafarers of any country: 1,125 in 2025 alone, left on ships without wages, food or a way home. India's shipping regulator has now restricted 366 ships linked to abandonment and requires recruitment agencies to check every ship against the international abandonment database. But that information is scattered across a government PDF, a slow international database and several sanctions lists, and none of it is easy for a seafarer to check on a phone.</p>
+    <p>Left Aboard brings it together: enter a ship's IMO number and you see whether it is blacklisted or restricted by India, whether it has abandoned crews before, whether it is sanctioned as part of the "shadow fleet", and whether it has stopped moving. It doesn't replace official checks. It gives seafarers and their families the same warning signs that regulators use, before they board.</p>
+
+    <h2>After the headlines</h2>
+    <p>In 2014, new maritime rules were supposed to stop shipowners from abandoning their crews, and the story left the news. Instead, 2025 set a record, with Indian seafarers abandoned more than any other nationality, so we built a tool that lets them check a ship before they step aboard.</p>
+    <div class="scroll-x"><table>
+      <tr><th>What happened</th><th>Source</th></tr>
+      <tr><td>2025: 6,223 seafarers abandoned on 410 ships, the worst year on record</td><td>ITF, January 2026</td></tr>
+      <tr><td>Indian seafarers were the most abandoned nationality in 2025: 1,125</td><td>ITF</td></tr>
+      <tr><td>82% of ships abandoned in 2025 (337) flew flags of convenience</td><td>ITF</td></tr>
+      <tr><td>2011 to 2016: only 12 to 19 abandonment cases a year</td><td>IMO/ILO Secretariat, via Lloyd's List</td></tr>
+      <tr><td>The 2014 amendments to the Maritime Labour Convention required insurance against abandonment, in force 18 January 2017</td><td>IMO</td></tr>
+      <tr><td>14 May 2026: India lists 366 ships (278 restricted, 88 blacklisted) and tells agencies to check the ILO/IMO database</td><td><a href="https://dgma.gov.in/download/1778822327_6a06acb7b7756_dgs-order-no08-of-2026.pdf" target="_blank" rel="noopener">DGS Order No. 08 of 2026</a></td></tr>
+    </table></div>
+
+    <h2>What this can't do</h2>
+    <ul>
+      <li><b>"Not on India's lists" means not found in these sources. It never means safe.</b></li>
+      <li>India's list is the one in DGS Order No. 08 of 2026, dated 14 May 2026. Later orders may add or remove ships.</li>
+      <li>The official order is a scanned PDF. We read it with OCR. All 366 IMO numbers pass their check digit and the counts match the order, but a name, port or date could still be misread. In 26 rows a stamp hides the last digit of the year; we show those dates as incomplete.</li>
+      <li id="ilo-limit">The ILO/IMO abandonment data is a snapshot, and official reports reach that database late.</li>
+      <li>Sanctions: we check the official lists of the United States (OFAC), the United Kingdom and Canada. EU, Swiss and Ukrainian sanctions appear only where Ukraine's GUR shadow-fleet tracker reports them, and that tracker covers tankers only. Japan, Australia, New Zealand and UN lists are not included.</li>
+      <li>Ship positions come from aisstream.io, a free feed with gaps. Ships can switch their transponder off. "Stationary" covers only the hours since our server began listening, never longer.</li>
+      <li>On the globe, a ship with no live position is drawn at the port where its abandonment was reported. It may have left. The day counter counts from the reported date; it does not mean a case is still open unless it says "unresolved".</li>
+      <li>The moving ships on the globe start at real positions, but their drift is sped up so that the direction of traffic is visible.</li>
+      <li>The flag from a ship's radio identity (MMSI) is the flag it broadcasts, which can be wrong or out of date. French and German second registers are on the ITF list but cannot be told apart from the main registers, so we do not mark them.</li>
+      <li>This is a student project built in one weekend. It is not legal or employment advice. Always confirm with DG Shipping or the ITF.</li>
+    </ul>
+
+    <h2>Your privacy</h2>
+    <p>No accounts. No names, phone numbers or emails. The server keeps no log of which ships are looked up, and there is no database to store one in.</p>
+
+    <h2>Where the data comes from</h2>
+    <div class="scroll-x"><table id="sources">
+      <tr><th>Check</th><th>Source</th><th>Data date</th></tr>
+      <tr><td>India's verdict</td><td>Directorate General of Shipping, DGS Order No. 08 of 2026, Annexure-I and II</td><td id="d-india">14 May 2026</td></tr>
+      <tr><td>Abandonment history</td><td><a href="https://wwwex.ilo.org/dyn/r/abandonment/seafarers/" target="_blank" rel="noopener">ILO/IMO Joint Database on Abandonment of Seafarers</a></td><td id="d-ilo">…</td></tr>
+      <tr><td>Sanctions (US)</td><td>OFAC Sanctions List Service, SDN list</td><td class="d-s" data-k="us">…</td></tr>
+      <tr><td>Sanctions (UK)</td><td>UK Sanctions List, FCDO</td><td class="d-s" data-k="uk">…</td></tr>
+      <tr><td>Sanctions (Canada)</td><td>Consolidated Canadian Autonomous Sanctions List</td><td class="d-s" data-k="ca">…</td></tr>
+      <tr><td>Shadow fleet</td><td>Ukraine's GUR "War &amp; Sanctions" tracker, community extract on Source Cooperative</td><td class="d-s" data-k="gur">…</td></tr>
+      <tr><td>Flag of convenience</td><td><a href="https://www.itfseafarers.org/en/issues/flags-of-convenience/current-registries-listed-focs" target="_blank" rel="noopener">ITF list of 48 FOC registries</a></td><td>checked 12 December 2026</td></tr>
+      <tr><td>Flag from MMSI</td><td>ITU Maritime Identification Digits table</td><td>12 December 2026</td></tr>
+      <tr><td>Ship positions</td><td>aisstream.io</td><td id="d-ais">…</td></tr>
+      <tr><td>Port locations</td><td>© OpenStreetMap contributors, via Nominatim</td><td>12 December 2026</td></tr>
+    </table></div>
+
+    <h2>Who else works on this</h2>
+    <p>We are not the first to care about this, and the organisations below do the real work. What was missing is one step a seafarer can do on a phone.</p>
+    <ul>
+      <li><b>ILO/IMO Joint Database</b>: the official record of abandonment cases since 2004. It is a search form with no download and no API, its list of results does not show IMO numbers, and reports arrive late.</li>
+      <li><b>ITF</b> (International Transport Workers' Federation): reports almost all cases, recovers unpaid wages and runs port inspectors. Its "Look up a ship" tool shows whether a ship has an ITF agreement, crew details and ITF inspection results. It does not show India's lists, sanctions or movement.</li>
+      <li><b>India's DG Shipping</b>: publishes the restricted and blacklisted lists, as a scanned PDF, and asks agencies to check the ILO database by hand.</li>
+      <li><b>Sanctions authorities</b> (US, UK, Canada and others): publish lists of sanctioned ships in separate formats, written for banks and compliance teams, not for crew.</li>
+    </ul>
+
+    <h2>If something is wrong</h2>
+    <ul>
+      <li><a href="https://dgma.gov.in/crew-division/e-navik-grievance-redressal-mechanism" target="_blank" rel="noopener">DG Shipping: e-Navik grievance portal</a> (India's regulator; seafarers and families can file abandonment and repatriation complaints)</li>
+      <li><a href="https://itfseafarers.org/en/apps/look-ship-inspector-or-union" target="_blank" rel="noopener">ITF: find an inspector or union</a></li>
+      <li><a href="https://www.seafarerhelp.org" target="_blank" rel="noopener">ISWAN SeafarerHelp</a> (free, confidential helpline)</li>
+    </ul>
+
+    <h2>Credits</h2>
+    <p>Built for the Blind Spot hackathon, December 2026, by team Byte Bandits. Libraries: Express, cors, csv-parse, fflate, hyparquet, pdf.js, globe.gl and three.js. Earth image from the three-globe examples. AI tools were used and are declared in the project's README and CREDITS file, along with every licence.</p>
+  </main>
+  <footer class="wrap foot"><p><a href="/">Back to the globe</a></p></footer>
+  <script src="/js/common.js"></script>
+  <script>
+    renderTop(document.getElementById('top'));
+    // Fill in the real data dates from the server, so this page cannot drift from what the API uses.
+    fetch('/api/health').then((r) => r.json()).then((h) => {
+      document.getElementById('d-india').textContent = niceDate(h.india.as_of) + (h.india.is_sample ? ' (demo data)' : '');
+      document.getElementById('d-ilo').textContent = h.abandonments.is_sample ? 'Not loaded yet: demo data only' : `Snapshot of ${niceDate(h.abandonments.as_of)}, ${h.abandonments.cases} cases`;
+      if (h.abandonments.is_sample) document.getElementById('ilo-limit').innerHTML = '<b>Our snapshot of the ILO/IMO abandonment database is not loaded yet.</b> Until it is, abandonment history comes only from India\'s order, and the risk card links to the official database.';
+      document.querySelectorAll('.d-s').forEach((td) => {
+        const s = h.sanctions.sources[td.dataset.k];
+        td.textContent = s && s.fetched_at ? `${s.ok ? '' : 'Last good copy: '}${niceDate(s.fetched_at)}, ${s.count} ships` : 'Unavailable';
+      });
+      const p = h.positions;
+      document.getElementById('d-ais').textContent = p.mode === 'live' ? `Live, listening since ${niceDate(p.tracking_since)}` : p.mode === 'replay' ? `Recorded ${niceDate(p.recording_at)} (live feed not connected)` : 'Not connected';
+    }).catch(() => {});
+  </script>
+</body>
+</html>
