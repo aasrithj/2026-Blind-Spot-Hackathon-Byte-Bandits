@@ -1,0 +1,15 @@
+# One-click deploy on Render (https://render.com): New > Blueprint > pick this repo.
+# Then set AISSTREAM_API_KEY in the service's Environment tab. The key must never be committed.
+services:
+  - type: web
+    name: left-aboard
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: AISSTREAM_API_KEY
+        sync: false
