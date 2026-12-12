@@ -1,6 +1,6 @@
 // Ship tab: the IMO search, plus India's list to browse by name for people who do not have the number yet.
-// Only uses the team's original API: /api/india/list.
-renderTop(document.getElementById('top'), '', '/ship/', '7 digits, on your contract and painted on the hull.');
+// Data comes from getIndiaList() in js/data.js (the team's /api/india/list, or the bundled copy when there is no server).
+renderTop(document.getElementById('top'));
 renderTabs('ship');
 const params = new URLSearchParams(location.search);
 if (params.has('new')) document.querySelector('.search input').focus();
@@ -18,7 +18,7 @@ function draw() {
   const q = filterEl.value.trim().toLowerCase();
   const rows = data.ships.filter((s) => !q || s.name.toLowerCase().includes(q) || s.imo.includes(q));
   document.getElementById('count').textContent = q ? `${rows.length} of ${data.count} ships match` : `${data.count} ships`;
-  listEl.innerHTML = rows.slice(0, shown).map((s) => `<li><a href="/ship/${esc(s.imo)}"><span><b>${esc(s.name)}</b>
+  listEl.innerHTML = rows.slice(0, shown).map((s) => `<li><a href="ship.html?imo=${esc(s.imo)}"><span><b>${esc(s.name)}</b>
     <small class="mono">IMO ${esc(s.imo)}</small><small>${s.flag && s.flag !== 'NA' ? ' · ' + esc(s.flag) : ''}</small></span><span class="go">${UI.arrow}</span></a></li>`).join('')
     || '<li><a><span>No ship with that name on this list. That is not proof it is safe.</span></a></li>';
   moreEl.hidden = rows.length <= shown;
@@ -33,7 +33,7 @@ async function show(list) {
     b.setAttribute('aria-pressed', String(k === list));
   }
   try {
-    if (!lists[list]) lists[list] = await (await fetch(`/api/india/list?list=${list}`)).json();
+    if (!lists[list]) lists[list] = await getIndiaList(list);
     draw();
   } catch {
     listEl.innerHTML = '<li><a><span>Could not load the list. Check your connection and try again.</span></a></li>';

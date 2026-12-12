@@ -8,29 +8,46 @@
   <meta name="description" content="Free ship check for Indian seafarers: type the IMO number and see if India has blacklisted or restricted the ship.">
   <meta property="og:title" content="Left Aboard: check a ship before you board">
   <meta property="og:description" content="Type a ship's IMO number. See India's verdict in seconds. Free.">
-  <link rel="icon" href="/img/icon.svg">
-  <link rel="stylesheet" href="/css/app.css">
-  <link rel="stylesheet" href="/css/home.css">
+  <link rel="icon" href="img/icon.svg">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/home.css">
 </head>
 <body class="home">
   <div class="hero" aria-hidden="true">
-    <img src="/img/logo.svg" alt="" width="320" height="320">
-    <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 60c180-50 360-50 540 0s360 50 540 0 240-40 360-20v80H0z" fill="rgba(255,255,255,.45)"/><path d="M0 80c200-40 400-40 600 0s400 40 600 0 160-20 240-10v50H0z" fill="#fff"/></svg>
+    <img src="img/logo.svg" alt="" width="320" height="320">
+    <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 60c180-50 360-50 540 0s360 50 540 0 240-40 360-20v80H0z" fill="rgba(255,255,255,.5)"/><path d="M0 80c200-40 400-40 600 0s400 40 600 0 160-20 240-10v50H0z" fill="#f6fafe"/></svg>
   </div>
 
   <main class="pitch">
-    <h1 id="headline">Check a ship before you board.</h1>
-    <p class="sub" id="sub">Type the IMO number. See India's verdict.</p>
+    <h1>Check a ship before you board.</h1>
     <form class="search" id="search" role="search" novalidate>
-      <input id="imo" type="text" inputmode="numeric" autocomplete="off" aria-label="Ship IMO number" placeholder="IMO number, 7 digits">
-      <button type="submit" aria-label="Check this ship">→</button>
+      <input id="imo" type="text" inputmode="numeric" autocomplete="off" aria-label="Ship IMO number" placeholder="IMO number">
+      <button type="submit" aria-label="Check this ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </form>
-    <p class="search-hint" id="hint">Free. Nothing you type is stored.</p>
-    <div class="stats" id="stats" aria-live="polite"></div>
-    <a class="more" href="/globe">See the still ships on the globe →</a>
+    <p class="search-hint">7 digits, on your contract. <a href="check.html">Find it by name</a></p>
+
+    <section class="rowcard ringcard" id="ringcard" hidden>
+      <svg class="ring" viewBox="0 0 120 120" role="img" aria-labelledby="ringlabel">
+        <circle cx="60" cy="60" r="46" class="track"/>
+        <circle cx="60" cy="60" r="46" class="arc" id="arc"/>
+        <text x="60" y="58" class="big" id="total"></text><text x="60" y="74" class="sub">ships</text>
+      </svg>
+      <div class="ringtext">
+        <h3 id="ringlabel">Listed by India</h3>
+        <a href="check.html?list=blacklisted"><i class="dot bad"></i><b id="n-black"></b> blacklisted</a>
+        <a href="check.html?list=restricted"><i class="dot warn"></i><b id="n-restr"></b> restricted</a>
+      </div>
+    </section>
+
+    <section class="rowcard" id="chartcard" hidden>
+      <h3><span>Crews abandoned, by year</span></h3>
+      <div class="bars" id="bars"></div>
+      <p class="src-note" id="chartnote"></p>
+    </section>
   </main>
 
-  <script src="/js/common.js"></script>
-  <script src="/js/home.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/home.js"></script>
 </body>
 </html>

@@ -196,21 +196,14 @@ app.get('/api/still-ships', (req, res) => {
 // ---- Website -------------------------------------------------------------------------
 // The front end is plain HTML/CSS/JS in www/. The lookup pages do not load the globe library.
 const WWW = path.join(__dirname, 'www');
-// globe.gl is only used by the landing page; serve its browser build straight from node_modules.
-app.get('/vendor/globe.gl.min.js', (req, res) => res.sendFile(path.join(__dirname, 'node_modules', 'globe.gl', 'dist', 'globe.gl.min.js')));
+// Pages use plain file links (ship.html?imo=...), so the same www/ folder also runs with no server:
+// inside the Capacitor app and on static hosts. There the pages read www/data/ instead of this API.
 app.use(express.static(WWW, { extensions: ['html'] }));
 
-// /ship/9417490 and /watch/9417490: send the page with link-preview text filled in,
-// so a link pasted into WhatsApp shows "Left Aboard: check IMO 9417490 before you board".
-function sendShipPage(file) {
-  const template = fs.readFileSync(path.join(WWW, file), 'utf8');
-  return (req, res) => {
-    const imo = cleanImo(req.params.imo) || '';
-    res.type('html').send(template.replaceAll('{{IMO}}', imo));
-  };
-}
-app.get('/ship/:imo', sendShipPage('ship.html'));
-app.get('/watch/:imo', sendShipPage('watch.html'));
+// Short shareable addresses: /ship/9417490 opens the ship page. (/watch/ is an old address, kept working.)
+const toShipPage = (req, res) => res.redirect(`/ship.html?imo=${cleanImo(req.params.imo) || ''}`);
+app.get('/ship/:imo', toShipPage);
+app.get('/watch/:imo', toShipPage);
 
 const PORT = process.env.PORT || 3001;
 if (require.main === module) {

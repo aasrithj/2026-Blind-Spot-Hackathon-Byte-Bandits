@@ -15,15 +15,19 @@
     "build:flags": "node scripts/build-flags.js",
     "refresh:sanctions": "node scripts/refresh-sanctions.js",
     "record:ais": "node scripts/record-ais.js",
-    "geocode:ports": "node scripts/geocode-ports.js"
+    "geocode:ports": "node scripts/geocode-ports.js",
+    "build:data": "node scripts/build-static-data.js"
   },
   "keywords": [],
   "author": "",
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
     "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
     "cors": "^2.8.6",
     "csv-parse": "^7.0.3",
     "express": "^5.3.0",

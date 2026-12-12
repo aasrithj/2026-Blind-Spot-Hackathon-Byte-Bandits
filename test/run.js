@@ -125,8 +125,11 @@ const server = app.listen(0, async () => {
     assert.ok(['live', 'replay', 'none'].includes(r.body.mode) && r.body.ships.length <= 10);
     r = await get('/api/still-ships');
     assert.ok(r.body.ships.every((s) => typeof s.lat === 'number' && s.position_source));
-    const page = await (await fetch(base + '/ship/9164079')).text();
-    assert.ok(page.includes('check IMO 9164079 before you board'));
+    const page = await fetch(base + '/ship/9164079', { redirect: 'manual' });   // short address -> the ship page
+    assert.strictEqual(page.headers.get('location'), '/ship.html?imo=9164079');
+    // The bundled copies (used with no server) must match the real list
+    const bundled = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'www', 'data', 'india.json'), 'utf8'));
+    if (realIndia) assert.strictEqual(bundled.ships.length, 366);
     console.log('All tests passed');
   } catch (e) { console.error(e); process.exitCode = 1; }
   server.close();

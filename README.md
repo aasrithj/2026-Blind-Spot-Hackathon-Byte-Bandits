@@ -67,13 +67,25 @@ Pages (plain HTML, CSS and JavaScript in `www/`, no build step):
 
 | Page | What it shows |
 | --- | --- |
-| `/` | Landing page: one headline, the IMO search, and how many ships India has listed |
-| `/globe` | "The Still Ships": a globe with ships from AIS and the ships where an abandonment was reported, each with a day counter |
-| `/check` | Ship tab: the IMO search, plus India's two lists to browse by ship name |
-| `/family` | Family tab: three steps for relatives at home, leading to the family view |
-| `/ship/:imo` | The risk card. Does not load the globe library |
-| `/watch/:imo` | Family view: "is it moving?", India's verdict, contacts |
-| `/about` | Sources, data dates, limits, contacts |
+| `index.html` | Home: the IMO search, a ring with India's two counts and a chart of abandonments by year |
+| `check.html` | Ships: the search again, plus India's two lists to browse or filter by name |
+| `ship.html?imo=…` | The ship page: India's verdict first, then abandonment, sanctions, flag, and what to do |
+| `globe.html` | "The Still Ships": a globe of the ships where a crew was reported abandoned |
+| `about.html` | Sources, data dates, limits, contacts |
+
+`/ship/9417490` is a short address for the ship page when the Node server is running.
+
+### It runs three ways
+
+The pages use plain file links and get their data through `www/js/data.js`:
+
+| Where | Data |
+| --- | --- |
+| Node server (`npm start`) | The API below: sanctions refreshed every 6 hours, live ship positions if a key is set |
+| Static host (the starter's GitHub Pages workflow publishes `www/`) | The copies in `www/data/` |
+| Capacitor Android app (`webDir` is `www`) | The copies in `www/data/` |
+
+`npm run build:data` rewrites `www/data/` from `data/`. Run it after `npm run refresh:sanctions` or a new ILO import, then `npx cap sync android` for the app. Without the server there are no live positions, so the movement section and the moving ships on the globe are simply left out.
 
 ### India's verdict (DGS Order No. 08 of 2026)
 
@@ -117,7 +129,7 @@ npm install
 npm start
 ```
 
-Then open http://localhost:3001. Try `/ship/9164079` (blacklisted), `/ship/9417490` (restricted and US-sanctioned) and `/ship/9074729` (not listed).
+Then open http://localhost:3001. Try `/ship/9164079` (blacklisted), `/ship/9417490` (restricted and US-sanctioned) and `/ship/9074729` (not listed). No key or other setup is needed.
 
 ```bash
 npm test

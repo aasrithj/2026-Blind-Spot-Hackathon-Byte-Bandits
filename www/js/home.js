@@ -1,14 +1,34 @@
-// Landing page. Only uses the team's original API: /api/india/list (for the two counts).
+// Home page: the search, a ring with India's two counts, and a bar chart of abandonments by year.
+// Both pictures are drawn from India's list (getIndiaList in js/data.js), so they cannot go stale.
 setupSearch(document.getElementById('search'));
 renderTabs('home');
 
-// How many ships India has listed, straight from the API so the numbers cannot go stale.
 (async () => {
   try {
-    const get = async (list) => (await (await fetch(`/api/india/list?list=${list}`)).json());
-    const [black, restricted] = await Promise.all([get('blacklisted'), get('restricted')]);
-    document.getElementById('stats').innerHTML =
-      `<a class="stat bad" href="/check?list=blacklisted"><b>${black.count}</b><span>ships blacklisted by India</span></a>
-       <a class="stat warn" href="/check?list=restricted"><b>${restricted.count}</b><span>ships restricted by India</span></a>`;
-  } catch { /* the search still works without the counts */ }
+    const [black, restricted] = await Promise.all([getIndiaList('blacklisted'), getIndiaList('restricted')]);
+    const total = black.count + restricted.count;
+
+    // Ring: the red arc is the blacklisted share; the rest of the ring is the restricted share.
+    const around = 2 * Math.PI * 46;
+    document.getElementById('arc').style.strokeDasharray = `${(black.count / total) * around} ${around}`;
+    document.getElementById('total').textContent = total;
+    document.getElementById('n-black').textContent = black.count;
+    document.getElementById('n-restr').textContent = restricted.count;
+    document.getElementById('ringcard').hidden = false;
+
+    // Bars: how many listed ships had their crew abandoned in each year, from the date in India's order.
+    const perYear = {};
+    let noYear = 0;
+    for (const s of [...black.ships, ...restricted.ships]) {
+      if (s.abandonment_date) perYear[s.abandonment_date.slice(0, 4)] = (perYear[s.abandonment_date.slice(0, 4)] || 0) + 1;
+      else noYear++;
+    }
+    const years = Object.keys(perYear).sort();
+    const most = Math.max(...Object.values(perYear));
+    const orderYear = (black.as_of || '').slice(0, 4);     // the order's own year is only part of a year
+    document.getElementById('bars').innerHTML = years.map((y) => `<div class="bar"><span class="n">${perYear[y]}</span>
+      <span class="col"><i style="height:${Math.max(6, (perYear[y] / most) * 100)}%"></i></span><span class="y">${y}${y === orderYear ? '*' : ''}</span></div>`).join('');
+    document.getElementById('chartnote').textContent = `Ships on India's list.${years.includes(orderYear) ? ` *${orderYear} is to ${niceDate(black.as_of).replace(/^\d+ /, '')} only.` : ''}${noYear ? ` ${noYear} dates are unreadable in the order.` : ''}`;
+    document.getElementById('chartcard').hidden = false;
+  } catch { /* the search still works without the pictures */ }
 })();

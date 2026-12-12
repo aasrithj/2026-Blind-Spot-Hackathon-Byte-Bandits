@@ -14,7 +14,7 @@ const DEG_PER_KNOT = 0.16;                   // how far a ship drifts per cycle,
 
 const el = document.getElementById('globe');
 const globe = new Globe(el, { animateIn: !CALM })
-  .globeImageUrl('/img/earth-dark.jpg')
+  .globeImageUrl('img/earth-dark.jpg')
   .backgroundColor('rgba(0,0,0,0)')        // the page's blue gradient shows through
   .atmosphereColor('#8fd3ff')
   .atmosphereAltitude(0.17)
@@ -89,15 +89,12 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 async function refreshLive() {
-  const feed = document.getElementById('feed');
-  try {
-    const data = await (await fetch(`/api/live?limit=${MAX_SHIPS}`)).json();
-    loadShips(data.ships);
-    const n = data.count.toLocaleString('en-IN');
-    if (data.mode === 'live') feed.textContent = `${n} ships, live from AIS (drift sped up)`;
-    else if (data.mode === 'replay') feed.textContent = `${n} ships, recorded ${niceDate(data.as_of)} (live feed unavailable)`;
-    else feed.textContent = 'Ship position feed not connected';
-  } catch { feed.textContent = 'Ship positions unavailable right now'; }
+  const data = await getLive(MAX_SHIPS);
+  loadShips(data.ships);
+  // The legend line for moving ships only appears when there are some to show.
+  const n = data.count.toLocaleString('en-IN');
+  document.getElementById('feedrow').hidden = data.mode === 'none';
+  document.getElementById('feed').textContent = data.mode === 'live' ? `${n} ships, live (drift sped up)` : `${n} ships, recorded ${niceDate(data.as_of)}`;
 }
 refreshLive();
 setInterval(refreshLive, 60000);
@@ -110,56 +107,44 @@ function showShip(s) {
   selected = s;
   if (!s) { info.hidden = true; controls.autoRotate = !CALM; return; }
   controls.autoRotate = false;
-  const where = s.position_source === 'ais' ? 'Shown at its live AIS position.'
-    : s.position_source === 'ais_recorded' ? 'Shown at its last recorded AIS position.'
-    : s.position_source === 'country' ? 'Exact port not located; shown in the country where it was reported.'
-    : 'Shown at the port where the abandonment was reported. It may have left since.';
-  const status = s.status === 'unresolved' ? 'Case unresolved.' : s.status === 'unknown' ? "India's list does not say whether the case was resolved." : `Case ${esc(s.status)}.`;
+  const where = s.position_source === 'ais' || s.position_source === 'ais_recorded' ? 'Shown at its last heard position.' : 'Shown at the port where it was reported. It may have left.';
   info.innerHTML = `<button type="button" class="close" aria-label="Close">×</button>
-    <h2>${esc(s.name)}</h2><p class="small">IMO ${esc(s.imo)}${s.flag && s.flag !== 'NA' ? ' · ' + esc(s.flag) : ''}</p>
-    <div class="day">Day <span id="daynum"></span></div><div class="clock" id="dayclock"></div>
-    <p>Abandonment reported ${esc(niceDate(s.date))}${s.port && s.port !== 'NA' ? ' at ' + esc(s.port) : ''}${s.seafarers ? `, ${esc(s.seafarers)} seafarers` : ''}. ${status}</p>
-    <p class="small">${where} Source: ${esc(s.source)}.</p>
-    <a class="btn" href="/ship/${esc(s.imo)}">Open ship check</a>`;
+    <p class="small">Crew reported abandoned</p>
+    <h2>${esc(s.name)}</h2>
+    <div class="day"><span id="daynum"></span> days ago</div>
+    <p>${esc(niceDate(s.date))}${s.port && s.port !== 'NA' ? ' · ' + esc(s.port) : ''}</p>
+    <p class="small">${where}</p>
+    <a class="btn" href="ship.html?imo=${esc(s.imo)}">Check this ship</a>`;
   info.hidden = false;
   info.querySelector('button').addEventListener('click', () => showShip(null));
   tick();
 }
 
-// The counter keeps running: days since the reported date, plus hours:minutes:seconds of today.
+// Days since the reported date.
 function tick() {
   if (!selected) return;
-  const ms = Date.now() - Date.parse(selected.date + 'T00:00:00Z');
-  const pad = (n) => String(n).padStart(2, '0');
-  document.getElementById('daynum').textContent = Math.floor(ms / 864e5).toLocaleString('en-IN');
-  document.getElementById('dayclock').textContent = `${pad(Math.floor(ms / 36e5) % 24)}:${pad(Math.floor(ms / 6e4) % 60)}:${pad(Math.floor(ms / 1e3) % 60)} since the reported date`;
+  document.getElementById('daynum').textContent = Math.floor((Date.now() - Date.parse(selected.date + 'T00:00:00Z')) / 864e5).toLocaleString('en-IN');
 }
-setInterval(tick, 1000);
 
 async function loadStill() {
   const label = document.getElementById('stillcount');
   try {
-    const data = await (await fetch('/api/still-ships')).json();
+    const data = await getStillShips();
     const ships = data.ships;
     const recent = ships.filter((s) => s.days_since_reported !== null && s.days_since_reported <= 540);
-    const from = data.list_source.source.includes('ILO') ? 'ILO/IMO snapshot' : "India's list, May 2026";
-    label.textContent = `${ships.length} ships with a reported abandonment (${from})`;
+    label.textContent = `${ships.length} ships where a crew was reported abandoned`;
     globe.pointsData(ships)
       .pointLat('lat').pointLng('lon').pointAltitude(0.012).pointRadius(SMALL ? 0.42 : 0.3)
       .pointColor((s) => (s.status === 'unresolved' ? '#ff7a45' : '#ffb347'))
       .pointsMerge(false)
-      .pointLabel((s) => `<div class="daylabel" style="transform:none">${esc(s.name)} · Day ${s.days_since_reported}</div>`)
-      .onPointHover((s) => { el.style.cursor = s ? 'pointer' : ''; if (s && !SMALL) showShip(s); })
+      .pointLabel((s) => `<div class="daylabel">${esc(s.name)}</div>`)
+      .onPointHover((s) => { el.style.cursor = s ? 'pointer' : ''; })
       .onPointClick((s) => showShip(s));
     // Slow pulse on the most recent cases
     globe.ringsData(CALM ? [] : recent.slice(0, SMALL ? 25 : 70))
       .ringLat('lat').ringLng('lon').ringAltitude(0.006)
       .ringColor(() => (t) => `rgba(255,179,71,${(1 - t) * 0.7})`)
       .ringMaxRadius(2.4).ringPropagationSpeed(0.7).ringRepeatPeriod(2600);
-    // "Day N" labels on a few of the most recent, so the counters are visible without hovering
-    globe.htmlElementsData(recent.slice(0, SMALL ? 4 : 9))
-      .htmlLat('lat').htmlLng('lon').htmlAltitude(0.02)
-      .htmlElement((s) => { const d = document.createElement('div'); d.className = 'daylabel'; d.textContent = `Day ${s.days_since_reported}`; return d; });
   } catch { label.textContent = 'Abandoned ships unavailable right now'; }
 }
 loadStill();
@@ -172,27 +157,6 @@ setTimeout(() => {
   document.getElementById('caption').classList.add('on');
 }, CALM ? 0 : 3500);
 
-// ---- search: a seafarer goes to the ship check, a family member to the simpler "is it moving?" view ----
 document.getElementById('brand').innerHTML = `${LOGO}<span>Left Aboard</span>`;
-let who = 'ship';
-const HINTS = {
-  ship: 'Check a ship before you board. The 7-digit IMO number is on your contract. Free; nothing you type is stored.',
-  watch: "See if your relative's ship is still moving. Ask them for the 7-digit IMO number on their contract.",
-};
-function setWho(next, focus) {
-  who = next;
-  for (const k of ['ship', 'watch']) {
-    const b = document.getElementById('seg-' + k);
-    b.classList.toggle('on', k === who);
-    b.setAttribute('aria-pressed', String(k === who));
-  }
-  document.getElementById('hint').textContent = HINTS[who];
-  if (focus) document.getElementById('imo').focus();
-}
-document.getElementById('seg-ship').addEventListener('click', () => setWho('ship', true));
-document.getElementById('seg-watch').addEventListener('click', () => setWho('watch', true));
-setupSearch(document.getElementById('search'), () => (who === 'watch' ? '/watch/' : '/ship/'));
-// The tab bar's "Ship", "Family" and search buttons arrive here as /?go=ship or /?go=watch.
-const go = new URLSearchParams(location.search).get('go');
-if (go === 'ship' || go === 'watch') setWho(go, true);
+setupSearch(document.getElementById('search'));
 renderTabs('globe');

@@ -1,4 +1,6 @@
-// Shared helpers for the lookup pages. No libraries, so these pages stay small on mobile data.
+// Shared helpers for every page. No libraries, so pages stay small on mobile data.
+// All links are relative file links (ship.html?imo=...), so the same pages work from the Node server,
+// from a static host, and inside the Capacitor app.
 
 /** Escape text before putting it into HTML. All API data goes through this. */
 function esc(s) {
@@ -43,7 +45,7 @@ function flagEmoji(code) {
 }
 
 /** Wire up a search box: go to <target><imo>, or explain what is wrong. target is a path, or a function that returns one. */
-function setupSearch(form, target = '/ship/') {
+function setupSearch(form, target = 'ship.html?imo=') {
   const input = form.querySelector('input');
   const hint = form.parentElement.querySelector('.search-hint');
   form.addEventListener('submit', (e) => {
@@ -76,6 +78,12 @@ const UI = {
   arrow: svg('<path d="M7 17 17 7M9 7h8v8"/>'),
   home: svg('<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'),
   ship: svg('<path d="M3 16.5 5 21h14l2-4.5-9-3zM6.5 14.6V9h11v5.6M10 9V5h4v4"/>'),
+  globe: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/>'),
+  list: svg('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),
+  anchor: svg('<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13a7 7 0 0 0 14 0M9 11h6"/>'),
+  ban: svg('<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>'),
+  flag: svg('<path d="M5 21V4M5 4h12l-2.5 4 2.5 4H5"/>'),
+  pin: svg('<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
   family: svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.3" cy="9.3" r="2.4"/><path d="M16.6 14.3c2.6.3 4.400 2.500 4.400 5.200"/>'),
   about: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/>'),
   search: svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'),
@@ -88,30 +96,29 @@ function sharePage(button) {
   else if (navigator.clipboard) navigator.clipboard.writeText(`${text} ${location.href}`).then(() => { if (button.id === 'share') button.textContent = 'Link copied'; else button.title = 'Link copied'; });
 }
 
-/** The same header on every lookup page: back, name, share, then the search pill. */
-function renderTop(el, value = '', target = '/ship/', hint = "The IMO number never changes, even if the ship's name does.") {
+/** The same header on every inner page: back, name, share, then the search pill. */
+function renderTop(el, value = '', hint = '7 digits, on your contract and painted on the hull.') {
   el.innerHTML = `<div class="wrap">
-    <div class="bar"><a class="round" href="/" aria-label="Back to the start page">${UI.back}</a>
-      <a class="brand" href="/">${LOGO}<span>Left Aboard</span></a>
+    <div class="bar"><a class="round" href="index.html" aria-label="Back to the start page">${UI.back}</a>
+      <a class="brand" href="index.html">${LOGO}<span>Left Aboard</span></a>
       <button class="round" type="button" aria-label="Share this page">${UI.share}</button></div>
     <form class="search" role="search" novalidate>
-      <input type="text" inputmode="numeric" autocomplete="off" aria-label="Ship IMO number" placeholder="IMO number, 7 digits" value="${esc(value)}">
+      <input type="text" inputmode="numeric" autocomplete="off" aria-label="Ship IMO number" placeholder="IMO number" value="${esc(value)}">
       <button type="submit">Check</button>
     </form>
     <p class="search-hint">${esc(hint)}</p></div>`;
-  setupSearch(el.querySelector('form'), target);
+  setupSearch(el.querySelector('form'));
   el.querySelector('button.round').addEventListener('click', (e) => sharePage(e.currentTarget));
 }
 
-/** Tab bar at the bottom of every page. With a ship on screen, "Ship" and "Family" switch between its two views. */
-function renderTabs(active, imo) {
-  const ok = imo && /^\d{7}$/.test(imo);
-  const tab = (key, href, label) => `<a href="${href}"${active === key ? ' class="on" aria-current="page"' : ''}>${UI[key]}<span>${label}</span></a>`;
+/** Tab bar at the bottom of every page. Plain file links, so it also works inside the Capacitor app. */
+function renderTabs(active) {
+  const tab = (key, icon, href, label) => `<a href="${href}"${active === key ? ' class="on" aria-current="page"' : ''}>${UI[icon]}<span>${label}</span></a>`;
   const nav = document.createElement('nav');
   nav.className = 'tabs';
   nav.setAttribute('aria-label', 'Main');
-  nav.innerHTML = tab('home', '/', 'Home') + tab('ship', ok ? `/ship/${imo}` : '/check', 'Ship')
-    + `<a class="fab" href="/check?new" aria-label="Check another ship">${UI.search}</a>`
-    + tab('family', ok ? `/watch/${imo}` : '/family', 'Family') + tab('about', '/about', 'About');
+  nav.innerHTML = tab('home', 'home', 'index.html', 'Home') + tab('ship', 'list', 'check.html', 'Ships')
+    + `<a class="fab" href="check.html?new" aria-label="Check a ship">${UI.search}</a>`
+    + tab('globe', 'globe', 'globe.html', 'Globe') + tab('about', 'about', 'about.html', 'About');
   document.body.appendChild(nav);
 }

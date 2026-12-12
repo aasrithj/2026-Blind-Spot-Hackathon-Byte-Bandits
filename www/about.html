@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#eef6fd">
   <title>About, sources and limits | Left Aboard</title>
   <meta name="description" content="What Left Aboard is, where its data comes from, how old it is, and what it cannot do.">
-  <link rel="icon" href="/img/icon.svg">
-  <link rel="stylesheet" href="/css/app.css">
+  <link rel="icon" href="img/icon.svg">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
   <header class="top" id="top"></header>
   <main class="wrap prose">
-    <img src="/img/logo.svg" alt="Left Aboard logo: a ship listing in the water" width="150" height="150" style="display:block;margin:0 auto;mix-blend-mode:multiply">
+    <img src="img/logo.svg" alt="Left Aboard logo: a ship listing in the water" width="150" height="150" style="display:block;margin:0 auto;mix-blend-mode:multiply">
     <h1>About Left Aboard</h1>
     <p class="lead" style="margin-bottom:14px">A free ship check for Indian seafarers, built by students. Tap a heading to read more.</p>
     <details class="acc" open><summary>What this can't do</summary>
@@ -23,7 +23,7 @@
       <li id="ilo-limit">The ILO/IMO abandonment data is a snapshot, and official reports reach that database late.</li>
       <li>Sanctions: we check the official lists of the United States (OFAC), the United Kingdom and Canada. EU, Swiss and Ukrainian sanctions appear only where Ukraine's GUR shadow-fleet tracker reports them, and that tracker covers tankers only. Japan, Australia, New Zealand and UN lists are not included.</li>
       <li>Ship positions come from aisstream.io, a free feed with gaps. Ships can switch their transponder off. "Stationary" covers only the hours since our server began listening, never longer.</li>
-      <li>On the globe, a ship with no live position is drawn at the port where its abandonment was reported. It may have left. The day counter counts from the reported date; it does not mean a case is still open unless it says "unresolved".</li>
+      <li>On the globe, a ship with no live position is drawn at the port where its abandonment was reported. It may have left. "Days ago" counts from the reported date; it does not mean the case is still open.</li>
       <li>The moving ships on the globe start at real positions, but their drift is sped up so that the direction of traffic is visible.</li>
       <li>The flag from a ship's radio identity (MMSI) is the flag it broadcasts, which can be wrong or out of date. French and German second registers are on the ITF list but cannot be told apart from the main registers, so we do not mark them.</li>
       <li>This is a student project built in one weekend. It is not legal or employment advice. Always confirm with DG Shipping or the ITF.</li>
@@ -83,12 +83,13 @@
     <p>Built for the Blind Spot hackathon, December 2026, by team Byte Bandits. Libraries: Express, cors, csv-parse, fflate, hyparquet, pdf.js, globe.gl and three.js. Earth image from the three-globe examples. AI tools were used and are declared in the project's README and CREDITS file, along with every licence.</p>
     </details>
   </main>
-    <script src="/js/common.js"></script>
+    <script src="js/common.js"></script>
+  <script src="js/data.js"></script>
   <script>
     renderTop(document.getElementById('top'));
     renderTabs('about');
     // Fill in the real data dates from the server, so this page cannot drift from what the API uses.
-    fetch('/api/health').then((r) => r.json()).then((h) => {
+    getHealth().then((h) => {
       document.getElementById('d-india').textContent = niceDate(h.india.as_of) + (h.india.is_sample ? ' (demo data)' : '');
       document.getElementById('d-ilo').textContent = h.abandonments.is_sample ? 'Not loaded yet: demo data only' : `Snapshot of ${niceDate(h.abandonments.as_of)}, ${h.abandonments.cases} cases`;
       if (h.abandonments.is_sample) document.getElementById('ilo-limit').innerHTML = '<b>Our snapshot of the ILO/IMO abandonment database is not loaded yet.</b> Until it is, abandonment history comes only from India\'s order, and the risk card links to the official database.';

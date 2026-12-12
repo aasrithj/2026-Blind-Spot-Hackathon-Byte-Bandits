@@ -1,25 +1,35 @@
-/* Landing page. Loaded after app.css. Sky-blue hero with the logo, a wave, then one headline and the search. */
-body.home { background: #fff; }
-.hero { position: relative; height: 44vh; min-height: 250px; background: linear-gradient(170deg, #eaf5fe 0%, #c4e3fa 55%, #86c8f4 100%); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.hero img { width: min(74vw, 44vh, 360px); height: auto; mix-blend-mode: multiply; margin-bottom: 20px; }   /* multiply hides the logo file's white backing */
-.hero .wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 70px; }
+/* Home page. Loaded after app.css. Sky-blue hero with the logo, a wave, one headline, the search, two pictures. */
+body.home { background: #f6fafe; }
+.hero { position: relative; height: 36vh; min-height: 220px; background: linear-gradient(170deg, #eaf5fe 0%, #c4e3fa 55%, #86c8f4 100%); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.hero img { width: min(64vw, 34vh, 320px); height: auto; mix-blend-mode: multiply; margin-bottom: 18px; }   /* multiply hides the logo file's white backing */
+.hero .wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 64px; }
 
-.pitch { max-width: 520px; margin: 0 auto; padding: 6px 22px 0; }
-.pitch h1 { font-size: 32px; line-height: 1.12; font-weight: 700; letter-spacing: -.3px; }
-.pitch .sub { color: var(--muted); font-size: 17px; margin: 8px 0 18px; }
-.pitch .search { border: 1.5px solid var(--line); }
-.pitch .search button { width: 48px; padding: 0; font-size: 24px; line-height: 1; background: var(--ink); }   /* round arrow button */
+.pitch { max-width: 520px; margin: 0 auto; padding: 4px 20px 0; }
+.pitch h1 { font-size: 31px; line-height: 1.14; font-weight: 600; letter-spacing: -.4px; margin-bottom: 16px; }
+.pitch .search button { width: 48px; padding: 0; background: var(--ink); display: flex; align-items: center; justify-content: center; }   /* round arrow button */
+.pitch .search button svg { width: 22px; height: 22px; }
 
-.stats { display: flex; gap: 10px; margin-top: 18px; min-height: 64px; }
-.stat { flex: 1; background: var(--sky); border-radius: 18px; padding: 10px 14px; text-decoration: none; color: var(--ink); }
-.stat b { display: block; font: 700 24px var(--mono); }
-.stat span { font-size: 13.5px; color: var(--muted); }
-.stat.bad b { color: var(--red); }
-.stat.warn b { color: #8a4b00; }
-.more { display: inline-block; margin-top: 16px; font-weight: 600; font-size: 15.5px; }
+/* Ring: India's two lists */
+.ringcard { display: flex; align-items: center; gap: 20px; margin-top: 18px; }
+.ring { width: 124px; height: 124px; flex: none; }
+.ring circle { fill: none; stroke-width: 13; transform: rotate(-90deg); transform-origin: 60px 60px; }
+.ring .track { stroke: #f4c05a; }
+.ring .arc { stroke: var(--red); stroke-linecap: round; }
+.ring text { text-anchor: middle; fill: var(--ink); }
+.ring .big { font-size: 26px; font-weight: 600; }
+.ring .sub { font-size: 11px; fill: var(--muted); }
+.ringtext h3 { margin-bottom: 8px; }
+.ringtext a { display: block; color: var(--ink); text-decoration: none; font-size: 16.5px; padding: 5px 0; }
+.ringtext b { font-weight: 650; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+.dot.bad { background: var(--red); } .dot.warn { background: #f4c05a; }
 
-@media (min-width: 700px) {
-  .hero { height: 48vh; }
-  .pitch { text-align: center; }
-  .pitch h1 { font-size: 40px; }
-}
+/* Bars: abandonments by year */
+.bars { display: flex; align-items: flex-end; gap: 10px; height: 150px; margin-top: 6px; }
+.bar { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.bar .n { font-size: 13.5px; font-weight: 600; }
+.bar .col { flex: 1; width: 100%; max-width: 44px; background: var(--blue-soft); border-radius: 12px; display: flex; align-items: flex-end; overflow: hidden; }
+.bar .col i { display: block; width: 100%; background: var(--blue); border-radius: 12px; }
+.bar .y { font-size: 13px; color: var(--muted); }
+
+@media (min-width: 700px) { .hero { height: 40vh; } .pitch h1 { font-size: 38px; text-align: center; } .pitch .search-hint { text-align: center; } }
