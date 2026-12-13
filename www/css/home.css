@@ -262,11 +262,12 @@ body {
   color: var(--blue);
   font-weight: 700;
   text-decoration: none;
-  transition: none;
+  transition: color .3s ease;
 }
 
-.
-.primary-link:hover,
+.primary-link:hover {
+  color: var(--blue-deep);
+}
 .primary-link:focus-visible { background-color: transparent; }
 .reassurance {
   display: flex;
