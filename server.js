@@ -8,6 +8,7 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const compression = require('compression');
+const nodemailer = require('nodemailer');
 const { cleanImo, isValidImo } = require('./lib/imo');
 const { isFlagOfConvenience, flagFromMmsi, flagSources } = require('./lib/flags');
 const { refreshSanctions, loadSanctionsSnapshot, sanctionsFor, sanctionsStatus } = require('./lib/sanctions');
@@ -74,6 +75,98 @@ function indiaVerdict(imo) {
 const app = express();
 app.use(compression());   // gzip: JSON and scripts shrink to about a fifth, which matters on mobile data
 app.use(cors());
+app.use(express.urlencoded({ extended: false, limit: '12kb' }));
+
+const reportAttempts = new Map();
+const reportTransport = () => {
+  const { REPORT_SMTP_HOST, REPORT_SMTP_USER, REPORT_SMTP_PASS } = process.env;
+  if (!REPORT_SMTP_HOST || !REPORT_SMTP_USER || !REPORT_SMTP_PASS) return null;
+  const port = Number(process.env.REPORT_SMTP_PORT || 465);
+  return nodemailer.createTransport({
+    host: REPORT_SMTP_HOST,
+    port,
+    secure: port === 465,
+    auth: { user: REPORT_SMTP_USER, pass: REPORT_SMTP_PASS },
+  });
+};
+
+app.post('/api/report', async (req, res) => {
+  const body = req.body || {};
+  if (String(body.website || '').trim()) return res.redirect(303, '/report-sent.html');
+
+  const now = Date.now();
+  const ip = req.ip || 'unknown';
+  const attempts = (reportAttempts.get(ip) || []).filter((time) => now - time < 15 * 60 * 1000);
+  if (attempts.length >= 4) {
+    reportAttempts.set(ip, attempts);
+    return res.status(429).type('html').send(reportResultPage('Too many reports', 'Please wait 15 minutes before sending another report.'));
+  }
+  attempts.push(now);
+  reportAttempts.set(ip, attempts);
+  if (reportAttempts.size > 1000) {
+    for (const [key, times] of reportAttempts) {
+      if (!times.some((time) => now - time < 15 * 60 * 1000)) reportAttempts.delete(key);
+    }
+  }
+
+  const clean = (value, max) => String(value || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, max);
+  const firstName = clean(body.first_name, 80);
+  const middleName = clean(body.middle_name, 80);
+  const lastName = clean(body.last_name, 80);
+  const referenceType = clean(body.reference_type, 8);
+  const referenceValue = clean(body.reference_value, 120);
+  const databaseStatus = clean(body.database_status, 16);
+  const phone = clean(body.phone, 32);
+  const email = clean(body.email, 254);
+  const details = clean(body.details, 4000);
+  const consent = body.contact_consent === 'on';
+  const phoneDigits = phone.replace(/\D/g, '');
+  const valid = firstName && lastName
+    && ['imo', 'name'].includes(referenceType) && referenceValue
+    && ['listed', 'not-found', 'unsure'].includes(databaseStatus)
+    && /^[+\d() .-]{7,32}$/.test(phone) && phoneDigits.length >= 7
+    && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    && details.length >= 20 && consent;
+  if (!valid) {
+    return res.status(400).type('html').send(reportResultPage('Report not sent', 'Some details are missing or invalid. Go back and check the form, then submit it again.'));
+  }
+
+  const transport = reportTransport();
+  if (!transport) {
+    return res.status(503).type('html').send(reportResultPage('Email is not configured yet', 'The report form is ready, but email delivery needs SMTP settings on the Left Aboard server. Your details were not saved or sent.'));
+  }
+
+  const name = [firstName, middleName, lastName].filter(Boolean).join(' ');
+  const referenceLabel = referenceType === 'imo' ? 'IMO number' : 'Ship name';
+  const statusLabel = { listed: 'Found in Left Aboard', 'not-found': 'Not found in Left Aboard', unsure: 'Not sure' }[databaseStatus];
+  try {
+    await transport.sendMail({
+      from: process.env.REPORT_SMTP_USER,
+      to: 'leftaboard999@gmail.com',
+      replyTo: email,
+      subject: 'New ship report for Left Aboard',
+      text: [
+        'A ship report was submitted on Left Aboard.',
+        '',
+        `Name: ${name}`,
+        `Phone: ${phone}`,
+        `Email: ${email}`,
+        `${referenceLabel}: ${referenceValue}`,
+        `Database status: ${statusLabel}`,
+        '',
+        'Report details:',
+        details,
+      ].join('\n'),
+    });
+    return res.redirect(303, '/report-sent.html');
+  } catch {
+    return res.status(503).type('html').send(reportResultPage('Report could not be sent', 'Email delivery failed. Your details were not saved; please try again later.'));
+  }
+});
+
+function reportResultPage(title, message) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} | Left Aboard</title><link rel="stylesheet" href="/css/app.css"><link rel="stylesheet" href="/css/report.css"></head><body><main class="wrap report-page"><section class="report-result"><h1>${title}</h1><p>${message}</p><a class="btn" href="/report.html">Return to the report form</a></section></main></body></html>`;
+}
 
 app.get('/api/health', (req, res) => {
   res.json({

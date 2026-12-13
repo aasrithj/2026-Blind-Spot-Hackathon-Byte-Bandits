@@ -1,0 +1,151 @@
+.report-page {
+  max-width: 760px;
+  padding-bottom: 32px;
+  margin-top: 50px;
+}
+.report-heading {
+  margin: 10px 0 22px;
+}
+.report-eyebrow {
+  margin-bottom: 5px;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.report-heading h1,
+.report-result h1 {
+  margin-bottom: 8px;
+  font-size: clamp(27px, 5vw, 38px);
+  letter-spacing: -.035em;
+}
+.report-heading > p:last-child,
+.report-result p {
+  color: var(--muted);
+}
+.report-form,
+.report-result {
+  padding: clamp(18px, 4vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+}
+.report-section + .report-section {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.report-section h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+.report-name-grid,
+.report-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.report-contact-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.report-form label,
+.report-options legend {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+.report-form label > span[aria-hidden="true"] {
+  color: var(--red);
+}
+.report-form .optional {
+  color: var(--muted);
+  font-weight: 400;
+}
+.report-form input:not([type="radio"]):not([type="checkbox"]),
+.report-form select,
+.report-form textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: 500 16px var(--sans);
+  user-select: text;
+  transition: border-color .3s ease;
+}
+.report-form input:not([type="radio"]):not([type="checkbox"]):focus,
+.report-form select:focus,
+.report-form textarea:focus {
+  border-color: var(--blue);
+  outline: none;
+}
+.report-form textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+.report-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-bottom: 14px;
+  border: 0;
+}
+.report-options legend {
+  margin-bottom: 9px;
+}
+.report-options label,
+.report-consent {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.report-options input,
+.report-consent input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--blue);
+}
+.report-field {
+  display: block;
+  margin-top: 14px;
+}
+.report-help,
+.report-privacy {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.report-consent {
+  margin-top: 16px;
+  font-weight: 500 !important;
+  line-height: 1.4;
+}
+.report-submit {
+  margin-top: 20px;
+}
+.report-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.report-result .btn {
+  margin-top: 20px;
+}
+@media (max-width: 600px) {
+  .report-name-grid,
+  .report-contact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .report-form input,
+  .report-form select,
+  .report-form textarea { transition: none; }
+}

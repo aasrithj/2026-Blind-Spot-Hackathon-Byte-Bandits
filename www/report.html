@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef6fd">
+  <title>Report a ship | Left Aboard</title>
+  <meta name="description" content="Send Left Aboard a ship-related concern or report.">
+  <link rel="icon" type="image/svg+xml" href="./img/icon.svg" sizes="any">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/report.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <main class="wrap report-page">
+    <header class="report-heading">
+      <p class="report-eyebrow">Left Aboard</p>
+      <h1>Report a ship or concern</h1>
+      <p>Tell us what you found. You can report a ship whether or not it appears in our database.</p>
+    </header>
+
+    <form class="report-form" action="/api/report" method="post" accept-charset="utf-8">
+      <section class="report-section" aria-labelledby="report-name-heading">
+        <h2 id="report-name-heading">Your name</h2>
+        <div class="report-name-grid">
+          <label>First name <span aria-hidden="true">*</span>
+            <input name="first_name" type="text" autocomplete="given-name" maxlength="80" required>
+          </label>
+          <label>Middle name <span class="optional">(optional)</span>
+            <input name="middle_name" type="text" autocomplete="additional-name" maxlength="80">
+          </label>
+          <label>Last name <span aria-hidden="true">*</span>
+            <input name="last_name" type="text" autocomplete="family-name" maxlength="80" required>
+          </label>
+        </div>
+      </section>
+
+      <section class="report-section" aria-labelledby="report-ship-heading">
+        <h2 id="report-ship-heading">Ship details</h2>
+        <fieldset class="report-options">
+          <legend>Identify the ship by</legend>
+          <label><input type="radio" name="reference_type" value="imo" checked> IMO number</label>
+          <label><input type="radio" name="reference_type" value="name"> Ship name</label>
+        </fieldset>
+        <label class="report-field">IMO number or ship name <span aria-hidden="true">*</span>
+          <input name="reference_value" type="text" maxlength="120" autocomplete="off" placeholder="Enter the ship name or IMO number" required>
+        </label>
+        <p class="report-help">If you cannot find the ship in Left Aboard, you can still submit its details here.</p>
+        <label class="report-field">Can you find it in Left Aboard?
+          <select name="database_status" required>
+            <option value="unsure" selected>Not sure</option>
+            <option value="listed">Yes, I found it</option>
+            <option value="not-found">No, it is not listed</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="report-section" aria-labelledby="report-details-heading">
+        <h2 id="report-details-heading">What would you like to report?</h2>
+        <label class="report-field" for="details">Share what happened, including dates or location if known.</label>
+        <textarea id="details" name="details" rows="6" minlength="20" maxlength="4000" required placeholder="Describe the concern and any useful context (at least 20 characters)."></textarea>
+      </section>
+
+      <section class="report-section" aria-labelledby="report-contact-heading">
+        <h2 id="report-contact-heading">Contact details</h2>
+        <p class="report-help">Both are required so Left Aboard can follow up about this report.</p>
+        <div class="report-contact-grid">
+          <label>Phone number <span aria-hidden="true">*</span>
+            <input name="phone" type="tel" autocomplete="tel" inputmode="tel" minlength="7" maxlength="32" pattern="[+0-9() .-]{7,32}" required>
+          </label>
+          <label>Email address <span aria-hidden="true">*</span>
+            <input name="email" type="email" autocomplete="email" maxlength="254" required>
+          </label>
+        </div>
+        <label class="report-consent"><input type="checkbox" name="contact_consent" required>
+          I agree Left Aboard may use these contact details to follow up about this report.
+        </label>
+        <p class="report-privacy">Your report and contact details will be emailed to Left Aboard. The website does not save them in a database.</p>
+        <p class="report-privacy">Submitting requires an internet connection to the Left Aboard server.</p>
+      </section>
+
+      <div class="report-trap" aria-hidden="true">
+        <label>Leave this field empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <button class="btn report-submit" type="submit">Send report</button>
+    </form>
+  </main>
+  <script src="js/common.js"></script>
+  <script>renderTabs('report');</script>
+</body>
+</html>

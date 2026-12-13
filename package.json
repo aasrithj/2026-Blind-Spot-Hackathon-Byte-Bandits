@@ -36,6 +36,7 @@
     "globe.gl": "^2.46.2",
     "hyparquet": "^1.35.1",
     "hyparquet-compressors": "^1.1.5",
+    "nodemailer": "^10.6.6",
     "pdfjs-dist": "^4.10.38"
   },
   "devDependencies": {

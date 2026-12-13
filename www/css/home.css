@@ -1,4 +1,6 @@
 
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
+
 body.home {
   background: #f6fafe;
   -webkit-user-select: none; 
@@ -10,6 +12,7 @@ body {
   -webkit-user-select: none; 
   -ms-user-select: none;     
   user-select: none; 
+  font-family: 'Outfit', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 [hidden] {
   display: none !important;
@@ -79,20 +82,9 @@ body {
   max-width: 570px;
   margin: 0 auto;
   padding: 7px;
-  border: 1px solid #e0edf7;
-  outline: 3px solid transparent;
-  outline-offset: -1px;
-  transition: background-color .3s ease, outline-color .3s ease;
-}
-.pitch .search:focus,
-.pitch .search:focus-within {
-  outline-color: rgba(10, 114, 196, .55);
 }
 .pitch .search input {
   font: 600 17px var(--sans);
-}
-.pitch .search input:focus {
-  border-color: transparent;
 }
 .pitch .search button {
   width: 48px;
@@ -102,6 +94,10 @@ body {
   align-items: center;
   justify-content: center;
   transition: background-color .3s ease;
+}
+.pitch .search button:hover,
+.pitch .search button:focus-visible {
+  background-color: var(--blue-deep);
 }
 .pitch .search button svg {
   width: 22px;

@@ -20,7 +20,6 @@ async function fromApi(pathAndQuery) {
 const bundled = {};                   // each bundled file is downloaded at most once
 const fromFile = (name) => (bundled[name] ||= fetchJson(`data/${name}.json`));
 
-/** India's list: 'blacklisted' or 'restricted'. */
 async function getIndiaList(list) {
   try { return await fromApi(`india/list?list=${list}`); } catch { /* fall through to the bundled copy */ }
   const india = await fromFile('india');
@@ -28,7 +27,6 @@ async function getIndiaList(list) {
   return { count: ships.length, ships, source: india.source, is_sample: india.is_sample, as_of: india.as_of };
 }
 
-/** Everything the ship page needs for one IMO number. */
 async function getCheck(imo) {
   try { return await fromApi(`check?imo=${imo}`); } catch { /* fall through */ }
   // Sanctions are split into ten small files by the last digit of the IMO number, to save mobile data.
@@ -57,10 +55,8 @@ async function getCheck(imo) {
   };
 }
 
-/** The home page's numbers. Always the small bundled file: it is 300 bytes, and India's list only changes with a new order. */
 const getSummary = () => fromFile('summary');
 
-/** Ships with a reported abandonment, for the globe. */
 async function getStillShips() {
   try { return await fromApi('still-ships'); } catch { /* fall through */ }
   const data = await fromFile('still-ships');
@@ -69,12 +65,10 @@ async function getStillShips() {
   return data;
 }
 
-/** Moving ships for the globe. Without the server there are none. */
 async function getLive(limit) {
   try { return await fromApi(`live?limit=${limit}`); } catch { return { mode: 'none', count: 0, ships: [] }; }
 }
 
-/** Data dates for the About page. */
 async function getHealth() {
   try { return await fromApi('health'); } catch { /* fall through */ }
   const [india, sanc] = await Promise.all([fromFile('summary'), fromFile('sanctions-meta')]);

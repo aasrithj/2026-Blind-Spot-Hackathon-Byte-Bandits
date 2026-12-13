@@ -8,9 +8,12 @@
   <meta name="description" content="6,223 seafarers were abandoned in 2025. 1,125 were Indian. Check a ship before you board: India's verdict, abandonment history, sanctions and movement.">
   <meta property="og:title" content="Left Aboard: check a ship before you board">
   <meta property="og:description" content="The Still Ships: real ships moving across the world, and the abandoned ones that are not.">
-  <link rel="icon" href="img/icon.svg">
+  <link rel="icon" type="image/svg+xml" href="./img/icon.svg" sizes="any">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/globe.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
 </head>
 <body class="landing">
   <div id="globe" aria-hidden="true"></div>
@@ -26,7 +29,7 @@
 
     <form class="search" id="search" role="search" novalidate>
       <input id="imo" type="text" inputmode="numeric" autocomplete="off" aria-label="Ship IMO number" placeholder="IMO number, e.g. 9164079">
-      <button type="submit">Check</button>
+      <button type="submit" aria-label="Check this ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </form>
     <p class="search-hint" id="hint">Check a ship by its 7-digit IMO number.</p>
 

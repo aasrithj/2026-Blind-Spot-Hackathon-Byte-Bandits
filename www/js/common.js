@@ -1,26 +1,18 @@
-// Shared helpers for every page. No libraries, so pages stay small on mobile data.
-// All links are relative file links (ship.html?imo=...), so the same pages work from the Node server,
-// from a static host, and inside the Capacitor app.
-
-/** Escape text before putting it into HTML. All API data goes through this. */
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-/** "IMO 9417490" -> "9417490"; null if it is not 7 digits. Same rule as lib/imo.js on the server. */
 function cleanImo(input) {
   const digits = String(input ?? '').replace(/^\s*IMO\s*/i, '').replace(/\D/g, '');
   return digits.length === 7 ? digits : null;
 }
 
-/** IMO check digit: (d1*7 + d2*6 + d3*5 + d4*4 + d5*3 + d6*2) % 10 must equal d7. */
 function isValidImo(imo) {
   if (!/^\d{7}$/.test(imo)) return false;
   const d = imo.split('').map(Number);
   return (d[0] * 7 + d[1] * 6 + d[2] * 5 + d[3] * 4 + d[4] * 3 + d[5] * 2) % 10 === d[6];
 }
 
-/** "2025-07-01" -> "1 July 2025". Anything unparseable is returned as it came. */
 function niceDate(iso) {
   if (!iso) return 'date not given';
   const t = Date.parse(String(iso).length <= 10 ? iso + 'T00:00:00Z' : iso);
@@ -28,7 +20,6 @@ function niceDate(iso) {
   return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
-/** "3 hours ago", "2 days ago" */
 function ago(iso) {
   const mins = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
   if (mins < 2) return 'just now';
@@ -38,13 +29,11 @@ function ago(iso) {
   return `${Math.round(hours / 24)} days ago`;
 }
 
-/** Two-letter country code -> flag emoji ("GB" -> 🇬🇧) */
 function flagEmoji(code) {
   if (!/^[A-Z]{2}$/.test(code || '')) return '';
   return String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 }
 
-/** Wire up a search box: go to <target><imo>, or explain what is wrong. target is a path, or a function that returns one. */
 function setupSearch(form, target = 'ship.html?imo=') {
   const input = form.querySelector('input');
   const hint = form.parentElement.querySelector('.search-hint');
@@ -86,7 +75,6 @@ const UI = {
   search: svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'),
 };
 
-/** Share the current page (phone share sheet if there is one, otherwise copy the link). */
 function sharePage(button) {
   const text = window.shareText || document.title;
   if (navigator.share) navigator.share({ title: 'Left Aboard', text, url: location.href }).catch(() => {});
@@ -100,7 +88,7 @@ const LANGUAGE_OPTIONS = [
 const I18N = {
   en: {},
   bn: {
-    Home:'হোম',Ships:'জাহাজ',Globe:'গ্লোব',About:'পরিচিতি','Choose language':'ভাষা নির্বাচন করুন',
+    Home:'হোম',Ships:'জাহাজ',Globe:'গ্লোব',About:'পরিচিতি',Report:'প্রতিবেদন','Choose language':'ভাষা নির্বাচন করুন',
     'A clearer picture before you board':'জাহাজে ওঠার আগে আরও স্পষ্ট ধারণা','Know the ship before you sign.':'চুক্তিতে সই করার আগে জাহাজটি সম্পর্কে জানুন।',
     'Left Aboard is a free tool that helps Indian seafarers and their families check a ship before a contract is signed.':'Left Aboard একটি বিনামূল্যের টুল, যা ভারতীয় নাবিক ও তাঁদের পরিবারকে চুক্তিতে সই করার আগে জাহাজ যাচাই করতে সাহায্য করে।',
     "Enter a ship's IMO number":'জাহাজের IMO নম্বর লিখুন','7 digits, on your contract. ':'চুক্তিতে থাকা ৭টি সংখ্যা। ','Find a ship by name':'নাম দিয়ে জাহাজ খুঁজুন',
@@ -118,7 +106,7 @@ const I18N = {
     'Or find it by name':'অথবা নাম দিয়ে খুঁজুন','Blacklisted':'কালো তালিকাভুক্ত','Restricted':'বিধিনিষেধযুক্ত','Type a ship name':'জাহাজের নাম লিখুন','Show more':'আরও দেখুন','Check':'যাচাই করুন',
   },
   te: {
-    Home:'హోమ్',Ships:'నౌకలు',Globe:'గ్లోబ్',About:'గురించి','Choose language':'భాషను ఎంచుకోండి',
+    Home:'హోమ్',Ships:'నౌకలు',Globe:'గ్లోబ్',About:'గురించి',Report:'నివేదించండి','Choose language':'భాషను ఎంచుకోండి',
     'A clearer picture before you board':'ఎక్కే ముందు స్పష్టమైన సమాచారం','Know the ship before you sign.':'సంతకం చేసే ముందు నౌకను తెలుసుకోండి.',
     'Left Aboard is a free tool that helps Indian seafarers and their families check a ship before a contract is signed.':'ఒప్పందంపై సంతకం చేసే ముందు భారతీయ నావికులు, వారి కుటుంబాలు నౌకను తనిఖీ చేసేందుకు Left Aboard ఉచిత సాధనం.',
     "Enter a ship's IMO number":'నౌక IMO నంబర్ నమోదు చేయండి','7 digits, on your contract. ':'ఒప్పందంలో ఉన్న 7 అంకెలు. ','Find a ship by name':'పేరుతో నౌకను వెతకండి',
@@ -136,7 +124,7 @@ const I18N = {
     'Or find it by name':'లేదా పేరుతో వెతకండి','Blacklisted':'బ్లాక్‌లిస్ట్‌లో','Restricted':'ఆంక్షలు ఉన్నవి','Type a ship name':'నౌక పేరు టైప్ చేయండి','Show more':'మరిన్ని చూపు','Check':'తనిఖీ చేయండి',
   },
   kn: {
-    Home:'ಮುಖಪುಟ',Ships:'ಹಡಗುಗಳು',Globe:'ಗ್ಲೋಬ್',About:'ವಿವರಗಳು','Choose language':'ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ',
+    Home:'ಮುಖಪುಟ',Ships:'ಹಡಗುಗಳು',Globe:'ಗ್ಲೋಬ್',About:'ವಿವರಗಳು',Report:'ವರದಿ','Choose language':'ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ',
     'A clearer picture before you board':'ಹಡಗೇರುವ ಮೊದಲು ಸ್ಪಷ್ಟ ಮಾಹಿತಿ','Know the ship before you sign.':'ಸಹಿ ಮಾಡುವ ಮೊದಲು ಹಡಗನ್ನು ತಿಳಿಯಿರಿ.',
     'Left Aboard is a free tool that helps Indian seafarers and their families check a ship before a contract is signed.':'ಒಪ್ಪಂದಕ್ಕೆ ಸಹಿ ಮಾಡುವ ಮೊದಲು ಭಾರತೀಯ ನಾವಿಕರು ಮತ್ತು ಅವರ ಕುಟುಂಬಗಳು ಹಡಗನ್ನು ಪರಿಶೀಲಿಸಲು Left Aboard ಉಚಿತ ಸಾಧನವಾಗಿದೆ.',
     'India has more abandoned seafarers than any other country: 1,125 in 2025 alone, left aboard without wages, food or a way home.':'ಇತರ ಯಾವುದೇ ದೇಶಕ್ಕಿಂತ ಭಾರತದಲ್ಲೇ ಹೆಚ್ಚು ನಾವಿಕರನ್ನು ಕೈಬಿಡಲಾಗಿದೆ: 2025ರಲ್ಲೇ 1,125 ಮಂದಿಯನ್ನು ವೇತನ, ಆಹಾರ ಅಥವಾ ಮನೆಗೆ ಮರಳುವ ಮಾರ್ಗವಿಲ್ಲದೆ ಹಡಗಿನಲ್ಲಿ ಬಿಡಲಾಗಿತ್ತು.',
@@ -154,7 +142,7 @@ const I18N = {
     'Or find it by name':'ಅಥವಾ ಹೆಸರಿನಿಂದ ಹುಡುಕಿ','Blacklisted':'ಕಪ್ಪುಪಟ್ಟಿಯಲ್ಲಿ','Restricted':'ನಿರ್ಬಂಧಿತ','Type a ship name':'ಹಡಗಿನ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ','Show more':'ಇನ್ನಷ್ಟು ತೋರಿಸಿ','Check':'ಪರಿಶೀಲಿಸಿ',
   },
   ml: {
-    Home:'ഹോം',Ships:'കപ്പലുകൾ',Globe:'ഗ്ലോബ്',About:'വിവരം','Choose language':'ഭാഷ തിരഞ്ഞെടുക്കുക',
+    Home:'ഹോം',Ships:'കപ്പലുകൾ',Globe:'ഗ്ലോബ്',About:'വിവരം',Report:'റിപ്പോർട്ട്','Choose language':'ഭാഷ തിരഞ്ഞെടുക്കുക',
     'A clearer picture before you board':'കയറുന്നതിന് മുമ്പ് വ്യക്തമായ വിവരം','Know the ship before you sign.':'ഒപ്പിടുന്നതിന് മുമ്പ് കപ്പലിനെ അറിയുക.',
     'Left Aboard is a free tool that helps Indian seafarers and their families check a ship before a contract is signed.':'കരാറിൽ ഒപ്പിടുന്നതിന് മുമ്പ് കപ്പൽ പരിശോധിക്കാൻ ഇന്ത്യൻ നാവികരെയും കുടുംബങ്ങളെയും സഹായിക്കുന്ന സൗജന്യ ഉപകരണമാണ് Left Aboard.',
     'India has more abandoned seafarers than any other country: 1,125 in 2025 alone, left aboard without wages, food or a way home.':'മറ്റേതൊരു രാജ്യത്തേക്കാളും കൂടുതൽ നാവികർ ഇന്ത്യയിൽ ഉപേക്ഷിക്കപ്പെട്ടു: 2025-ൽ മാത്രം 1,125 പേരെ വേതനമോ ഭക്ഷണമോ വീട്ടിലേക്കുള്ള വഴിയോ ഇല്ലാതെ കപ്പലിൽ ഉപേക്ഷിച്ചു.',
@@ -172,7 +160,7 @@ const I18N = {
     'Or find it by name':'അല്ലെങ്കിൽ പേര് ഉപയോഗിച്ച് കണ്ടെത്തുക','Blacklisted':'കരിമ്പട്ടികയിൽ','Restricted':'നിയന്ത്രണമുള്ളത്','Type a ship name':'കപ്പലിന്റെ പേര് ടൈപ്പ് ചെയ്യുക','Show more':'കൂടുതൽ കാണിക്കുക','Check':'പരിശോധിക്കുക',
   },
   hi: {
-    Home:'होम',Ships:'जहाज़',Globe:'ग्लोब',About:'जानकारी','Choose language':'भाषा चुनें',
+    Home:'होम',Ships:'जहाज़',Globe:'ग्लोब',About:'जानकारी',Report:'रिपोर्ट','Choose language':'भाषा चुनें',
     'A clearer picture before you board':'जहाज़ पर चढ़ने से पहले साफ़ जानकारी','Know the ship before you sign.':'हस्ताक्षर से पहले जहाज़ को जानें।',
     'Left Aboard is a free tool that helps Indian seafarers and their families check a ship before a contract is signed.':'Left Aboard एक मुफ़्त टूल है जो भारतीय नाविकों और उनके परिवारों को अनुबंध पर हस्ताक्षर से पहले जहाज़ की जाँच करने में मदद करता है।',
     "Enter a ship's IMO number":'जहाज़ का IMO नंबर डालें','7 digits, on your contract. ':'अनुबंध पर दिए 7 अंक। ','Find a ship by name':'नाम से जहाज़ खोजें',
@@ -205,7 +193,7 @@ const I18N = {
     'Or find it by name':'या नाम से खोजें','Blacklisted':'काली सूची में','Restricted':'प्रतिबंधित','Type a ship name':'जहाज़ का नाम लिखें','Show more':'और दिखाएँ','Check':'जाँचें',
   },
   mr: {
-    Home:'मुख्यपृष्ठ',Ships:'जहाजे',Globe:'ग्लोब',About:'माहिती','Choose language':'भाषा निवडा',
+    Home:'मुख्यपृष्ठ',Ships:'जहाजे',Globe:'ग्लोब',About:'माहिती',Report:'अहवाल','Choose language':'भाषा निवडा',
     'A clearer picture before you board':'जहाजावर चढण्यापूर्वी स्पष्ट माहिती','Know the ship before you sign.':'सही करण्यापूर्वी जहाजाची माहिती घ्या.',
     'Left Aboard is a free tool that helps Indian seafarers and their families check a ship before a contract is signed.':'करारावर सही करण्यापूर्वी भारतीय नाविक आणि त्यांच्या कुटुंबांना जहाज तपासण्यास मदत करणारे Left Aboard हे मोफत साधन आहे.',
     'India has more abandoned seafarers than any other country: 1,125 in 2025 alone, left aboard without wages, food or a way home.':'इतर कोणत्याही देशापेक्षा भारतातील अधिक नाविकांना सोडून दिले जाते: २०२५ मध्येच १,१२५ जणांना वेतन, अन्न किंवा घरी परतण्याचा मार्ग नसताना जहाजावर सोडले गेले.',
@@ -223,7 +211,7 @@ const I18N = {
     'Or find it by name':'किंवा नावाने शोधा','Blacklisted':'काळ्या यादीत','Restricted':'निर्बंधित','Type a ship name':'जहाजाचे नाव टाइप करा','Show more':'अधिक दाखवा','Check':'तपासा',
   },
   gu: {
-    Home:'હોમ',Ships:'જહાજો',Globe:'ગ્લોબ',About:'વિશે','Choose language':'ભાષા પસંદ કરો',
+    Home:'હોમ',Ships:'જહાજો',Globe:'ગ્લોબ',About:'વિશે',Report:'અહેવાલ','Choose language':'ભાષા પસંદ કરો',
     'A clearer picture before you board':'જહાજમાં ચઢતા પહેલાં સ્પષ્ટ માહિતી','Know the ship before you sign.':'સહી કરતાં પહેલાં જહાજને જાણો.',
     'Left Aboard is a free tool that helps Indian seafarers and their families check a ship before a contract is signed.':'કરાર પર સહી કરતાં પહેલાં ભારતીય ખલાસીઓ અને તેમના પરિવારોને જહાજ તપાસવામાં મદદ કરતું Left Aboard મફત સાધન છે.',
     'India has more abandoned seafarers than any other country: 1,125 in 2025 alone, left aboard without wages, food or a way home.':'અન્ય કોઈપણ દેશ કરતાં ભારતમાં વધુ ખલાસીઓને ત્યજી દેવામાં આવ્યા: ફક્ત 2025માં 1,125 લોકોને વેતન, ખોરાક કે ઘરે જવાના રસ્તા વિના જહાજ પર છોડી દેવાયા.',
@@ -241,6 +229,37 @@ const I18N = {
     'Or find it by name':'અથવા નામથી શોધો','Blacklisted':'કાળી યાદીમાં','Restricted':'પ્રતિબંધિત','Type a ship name':'જહાજનું નામ લખો','Show more':'વધુ બતાવો','Check':'તપાસો',
   },
 };
+
+const REPORT_TRANSLATIONS = {
+  bn: {
+    'Report a ship or concern':'জাহাজ বা উদ্বেগের প্রতিবেদন','Tell us what you found. You can report a ship whether or not it appears in our database.':'আপনি কী পেয়েছেন জানান। আমাদের ডেটাবেসে জাহাজটি থাকুক বা না থাকুক, আপনি প্রতিবেদন করতে পারেন।','Your name':'আপনার নাম','First name':'নামের প্রথম অংশ','Middle name':'মাঝের নাম','(optional)':'(ঐচ্ছিক)','Last name':'নামের শেষ অংশ','Ship details':'জাহাজের তথ্য','Identify the ship by':'জাহাজটি শনাক্ত করুন','IMO number':'IMO নম্বর','Ship name':'জাহাজের নাম','IMO number or ship name':'IMO নম্বর বা জাহাজের নাম','Enter the ship name or IMO number':'জাহাজের নাম বা IMO নম্বর লিখুন','If you cannot find the ship in Left Aboard, you can still submit its details here.':'Left Aboard-এ জাহাজটি না পেলেও এখানে তার তথ্য পাঠাতে পারেন।','Can you find it in Left Aboard?':'Left Aboard-এ কি জাহাজটি খুঁজে পেয়েছেন?','Not sure':'নিশ্চিত নই','Yes, I found it':'হ্যাঁ, পেয়েছি','No, it is not listed':'না, তালিকায় নেই','What would you like to report?':'আপনি কী জানাতে চান?','Share what happened, including dates or location if known.':'কী ঘটেছে জানান; জানা থাকলে তারিখ বা স্থানও লিখুন।','Describe the concern and any useful context (at least 20 characters).':'সমস্যা ও প্রাসঙ্গিক তথ্য লিখুন (অন্তত ২০ অক্ষর)।','Contact details':'যোগাযোগের তথ্য','Both are required so Left Aboard can follow up about this report.':'এই প্রতিবেদন সম্পর্কে যোগাযোগের জন্য দুটিই প্রয়োজন।','Phone number':'ফোন নম্বর','Email address':'ইমেল ঠিকানা','I agree Left Aboard may use these contact details to follow up about this report.':'এই প্রতিবেদন সম্পর্কে যোগাযোগে Left Aboard আমার তথ্য ব্যবহার করতে পারে—আমি সম্মত।','Your report and contact details will be emailed to Left Aboard. The website does not save them in a database.':'আপনার প্রতিবেদন ও যোগাযোগের তথ্য ইমেলে Left Aboard-এ পাঠানো হবে। ওয়েবসাইট এগুলি ডেটাবেসে সংরক্ষণ করে না।','Submitting requires an internet connection to the Left Aboard server.':'জমা দিতে Left Aboard সার্ভারের সঙ্গে ইন্টারনেট সংযোগ প্রয়োজন।','Leave this field empty':'এই ঘরটি খালি রাখুন','Send report':'প্রতিবেদন পাঠান',
+  },
+  te: {
+    'Report a ship or concern':'నౌక లేదా సమస్యను నివేదించండి','Tell us what you found. You can report a ship whether or not it appears in our database.':'మీరు గమనించినది చెప్పండి. మా డేటాబేస్‌లో ఉన్నా లేకపోయినా నౌకను నివేదించవచ్చు.','Your name':'మీ పేరు','First name':'మొదటి పేరు','Middle name':'మధ్య పేరు','(optional)':'(ఐచ్ఛికం)','Last name':'ఇంటి పేరు','Ship details':'నౌక వివరాలు','Identify the ship by':'నౌకను గుర్తించండి','IMO number':'IMO నంబర్','Ship name':'నౌక పేరు','IMO number or ship name':'IMO నంబర్ లేదా నౌక పేరు','Enter the ship name or IMO number':'నౌక పేరు లేదా IMO నంబర్ నమోదు చేయండి','If you cannot find the ship in Left Aboard, you can still submit its details here.':'Left Aboard‌లో నౌక కనిపించకపోయినా దాని వివరాలను ఇక్కడ పంపవచ్చు.','Can you find it in Left Aboard?':'Left Aboard‌లో అది కనిపించిందా?','Not sure':'తెలియదు','Yes, I found it':'అవును, కనిపించింది','No, it is not listed':'లేదు, జాబితాలో లేదు','What would you like to report?':'మీరు ఏమి నివేదించాలనుకుంటున్నారు?','Share what happened, including dates or location if known.':'ఏం జరిగిందో చెప్పండి; తేదీ లేదా ప్రదేశం తెలిస్తే చేర్చండి.','Describe the concern and any useful context (at least 20 characters).':'సమస్యను, ఉపయోగకరమైన వివరాలను రాయండి (కనీసం 20 అక్షరాలు).','Contact details':'సంప్రదింపు వివరాలు','Both are required so Left Aboard can follow up about this report.':'ఈ నివేదికపై సంప్రదించడానికి రెండూ అవసరం.','Phone number':'ఫోన్ నంబర్','Email address':'ఇమెయిల్ చిరునామా','I agree Left Aboard may use these contact details to follow up about this report.':'ఈ నివేదికపై సంప్రదించడానికి Left Aboard నా వివరాలను ఉపయోగించవచ్చని అంగీకరిస్తున్నాను.','Your report and contact details will be emailed to Left Aboard. The website does not save them in a database.':'మీ నివేదిక, సంప్రదింపు వివరాలు Left Aboard‌కు ఇమెయిల్ అవుతాయి. వెబ్‌సైట్ వాటిని డేటాబేస్‌లో నిల్వ చేయదు.','Submitting requires an internet connection to the Left Aboard server.':'సమర్పించడానికి Left Aboard సర్వర్‌కు ఇంటర్నెట్ కనెక్షన్ అవసరం.','Leave this field empty':'ఈ ఖాళీని అలాగే ఉంచండి','Send report':'నివేదిక పంపండి',
+  },
+  kn: {
+    'Report a ship or concern':'ಹಡಗು ಅಥವಾ ಸಮಸ್ಯೆಯ ವರದಿ','Tell us what you found. You can report a ship whether or not it appears in our database.':'ನೀವು ಕಂಡದ್ದನ್ನು ತಿಳಿಸಿ. ನಮ್ಮ ಡೇಟಾಬೇಸ್‌ನಲ್ಲಿ ಹಡಗು ಇದ್ದರೂ ಇಲ್ಲದಿದ್ದರೂ ವರದಿ ಮಾಡಬಹುದು.','Your name':'ನಿಮ್ಮ ಹೆಸರು','First name':'ಮೊದಲ ಹೆಸರು','Middle name':'ಮಧ್ಯದ ಹೆಸರು','(optional)':'(ಐಚ್ಛಿಕ)','Last name':'ಕೊನೆಯ ಹೆಸರು','Ship details':'ಹಡಗಿನ ವಿವರಗಳು','Identify the ship by':'ಹಡಗನ್ನು ಗುರುತಿಸುವ ವಿಧಾನ','IMO number':'IMO ಸಂಖ್ಯೆ','Ship name':'ಹಡಗಿನ ಹೆಸರು','IMO number or ship name':'IMO ಸಂಖ್ಯೆ ಅಥವಾ ಹಡಗಿನ ಹೆಸರು','Enter the ship name or IMO number':'ಹಡಗಿನ ಹೆಸರು ಅಥವಾ IMO ಸಂಖ್ಯೆ ನಮೂದಿಸಿ','If you cannot find the ship in Left Aboard, you can still submit its details here.':'Left Aboard‌ನಲ್ಲಿ ಹಡಗು ಕಾಣದಿದ್ದರೂ ಅದರ ವಿವರಗಳನ್ನು ಇಲ್ಲಿ ಕಳುಹಿಸಬಹುದು.','Can you find it in Left Aboard?':'Left Aboard‌ನಲ್ಲಿ ಅದು ಕಾಣುತ್ತದೆಯೇ?','Not sure':'ಖಚಿತವಿಲ್ಲ','Yes, I found it':'ಹೌದು, ಕಂಡಿದೆ','No, it is not listed':'ಇಲ್ಲ, ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ','What would you like to report?':'ನೀವು ಏನನ್ನು ವರದಿ ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?','Share what happened, including dates or location if known.':'ಏನಾಯಿತು ಎಂದು ತಿಳಿಸಿ; ಗೊತ್ತಿದ್ದರೆ ದಿನಾಂಕ ಅಥವಾ ಸ್ಥಳ ಸೇರಿಸಿ.','Describe the concern and any useful context (at least 20 characters).':'ಸಮಸ್ಯೆ ಮತ್ತು ಉಪಯುಕ್ತ ವಿವರಗಳನ್ನು ಬರೆಯಿರಿ (ಕನಿಷ್ಠ 20 ಅಕ್ಷರಗಳು).','Contact details':'ಸಂಪರ್ಕ ವಿವರಗಳು','Both are required so Left Aboard can follow up about this report.':'ಈ ವರದಿಯ ಕುರಿತು ಸಂಪರ್ಕಿಸಲು ಎರಡೂ ಅಗತ್ಯ.','Phone number':'ಫೋನ್ ಸಂಖ್ಯೆ','Email address':'ಇಮೇಲ್ ವಿಳಾಸ','I agree Left Aboard may use these contact details to follow up about this report.':'ಈ ವರದಿಯ ಕುರಿತು ಸಂಪರ್ಕಿಸಲು Left Aboard ನನ್ನ ವಿವರಗಳನ್ನು ಬಳಸಬಹುದು ಎಂದು ಒಪ್ಪುತ್ತೇನೆ.','Your report and contact details will be emailed to Left Aboard. The website does not save them in a database.':'ನಿಮ್ಮ ವರದಿ ಮತ್ತು ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು Left Aboard‌ಗೆ ಇಮೇಲ್ ಮಾಡಲಾಗುತ್ತದೆ. ವೆಬ್‌ಸೈಟ್ ಅವುಗಳನ್ನು ಡೇಟಾಬೇಸ್‌ನಲ್ಲಿ ಉಳಿಸುವುದಿಲ್ಲ.','Leave this field empty':'ಈ ಜಾಗವನ್ನು ಖಾಲಿ ಬಿಡಿ','Send report':'ವರದಿ ಕಳುಹಿಸಿ',
+  },
+  ml: {
+    'Report a ship or concern':'കപ്പലോ ആശങ്കയോ റിപ്പോർട്ട് ചെയ്യുക','Tell us what you found. You can report a ship whether or not it appears in our database.':'നിങ്ങൾ കണ്ടെത്തിയത് അറിയിക്കുക. ഞങ്ങളുടെ ഡാറ്റാബേസിൽ കപ്പൽ ഉണ്ടെങ്കിലും ഇല്ലെങ്കിലും റിപ്പോർട്ട് ചെയ്യാം.','Your name':'നിങ്ങളുടെ പേര്','First name':'ആദ്യ പേര്','Middle name':'മധ്യനാമം','(optional)':'(ഐച്ഛികം)','Last name':'അവസാന പേര്','Ship details':'കപ്പൽ വിവരങ്ങൾ','Identify the ship by':'കപ്പൽ തിരിച്ചറിയുന്നത്','IMO number':'IMO നമ്പർ','Ship name':'കപ്പലിന്റെ പേര്','IMO number or ship name':'IMO നമ്പറോ കപ്പലിന്റെ പേരോ','Enter the ship name or IMO number':'കപ്പലിന്റെ പേരോ IMO നമ്പറോ നൽകുക','If you cannot find the ship in Left Aboard, you can still submit its details here.':'Left Aboard-ൽ കപ്പൽ കണ്ടെത്താനായില്ലെങ്കിലും വിവരങ്ങൾ ഇവിടെ അയക്കാം.','Can you find it in Left Aboard?':'Left Aboard-ൽ ഇത് കണ്ടെത്തിയോ?','Not sure':'ഉറപ്പില്ല','Yes, I found it':'അതെ, കണ്ടെത്തി','No, it is not listed':'ഇല്ല, പട്ടികയിലില്ല','What would you like to report?':'എന്താണ് റിപ്പോർട്ട് ചെയ്യേണ്ടത്?','Share what happened, including dates or location if known.':'എന്താണ് സംഭവിച്ചതെന്ന് അറിയിക്കുക; അറിയാമെങ്കിൽ തീയതിയും സ്ഥലവും ചേർക്കുക.','Describe the concern and any useful context (at least 20 characters).':'പ്രശ്നവും സഹായകമായ വിവരങ്ങളും എഴുതുക (കുറഞ്ഞത് 20 അക്ഷരങ്ങൾ).','Contact details':'ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ','Both are required so Left Aboard can follow up about this report.':'ഈ റിപ്പോർട്ടിനെക്കുറിച്ച് ബന്ധപ്പെടാൻ രണ്ടും ആവശ്യമാണ്.','Phone number':'ഫോൺ നമ്പർ','Email address':'ഇമെയിൽ വിലാസം','I agree Left Aboard may use these contact details to follow up about this report.':'ഈ റിപ്പോർട്ടിനായി ബന്ധപ്പെടാൻ Left Aboard എന്റെ വിവരങ്ങൾ ഉപയോഗിക്കുന്നതിന് സമ്മതിക്കുന്നു.','Your report and contact details will be emailed to Left Aboard. The website does not save them in a database.':'നിങ്ങളുടെ റിപ്പോർട്ടും ബന്ധപ്പെടാനുള്ള വിവരങ്ങളും Left Aboard-ലേക്ക് ഇമെയിൽ ചെയ്യും. വെബ്സൈറ്റ് അവ ഡാറ്റാബേസിൽ സൂക്ഷിക്കില്ല.','Leave this field empty':'ഈ ഇടം ശൂന്യമായി വിടുക','Send report':'റിപ്പോർട്ട് അയയ്ക്കുക',
+  },
+  hi: {
+    'Report a ship or concern':'जहाज़ या चिंता की रिपोर्ट करें','Tell us what you found. You can report a ship whether or not it appears in our database.':'आपने क्या पाया, हमें बताएं। जहाज़ हमारे डेटाबेस में हो या न हो, आप रिपोर्ट कर सकते हैं।','Your name':'आपका नाम','First name':'पहला नाम','Middle name':'मध्य नाम','(optional)':'(वैकल्पिक)','Last name':'उपनाम','Ship details':'जहाज़ का विवरण','Identify the ship by':'जहाज़ की पहचान करें','IMO number':'IMO नंबर','Ship name':'जहाज़ का नाम','IMO number or ship name':'IMO नंबर या जहाज़ का नाम','Enter the ship name or IMO number':'जहाज़ का नाम या IMO नंबर दर्ज करें','If you cannot find the ship in Left Aboard, you can still submit its details here.':'Left Aboard में जहाज़ न मिले, तब भी आप उसका विवरण भेज सकते हैं।','Can you find it in Left Aboard?':'क्या आपको यह Left Aboard में मिला?','Not sure':'पक्का नहीं','Yes, I found it':'हाँ, मिला','No, it is not listed':'नहीं, सूची में नहीं है','What would you like to report?':'आप क्या रिपोर्ट करना चाहते हैं?','Share what happened, including dates or location if known.':'क्या हुआ बताएं; तारीख या जगह पता हो तो जोड़ें।','Describe the concern and any useful context (at least 20 characters).':'समस्या और उपयोगी जानकारी लिखें (कम से कम 20 अक्षर)।','Contact details':'संपर्क विवरण','Both are required so Left Aboard can follow up about this report.':'इस रिपोर्ट पर संपर्क करने के लिए दोनों ज़रूरी हैं।','Phone number':'फ़ोन नंबर','Email address':'ईमेल पता','I agree Left Aboard may use these contact details to follow up about this report.':'मैं सहमत हूँ कि Left Aboard इस रिपोर्ट पर संपर्क के लिए मेरे विवरण इस्तेमाल कर सकता है।','Your report and contact details will be emailed to Left Aboard. The website does not save them in a database.':'आपकी रिपोर्ट और संपर्क विवरण Left Aboard को ईमेल होंगे। वेबसाइट इन्हें डेटाबेस में सहेजती नहीं है।','Leave this field empty':'इस जगह को खाली छोड़ें','Send report':'रिपोर्ट भेजें',
+  },
+  mr: {
+    'Report a ship or concern':'जहाज किंवा समस्येची तक्रार करा','Tell us what you found. You can report a ship whether or not it appears in our database.':'तुम्हाला काय आढळले ते सांगा. जहाज आमच्या डेटाबेसमध्ये असो वा नसो, तुम्ही तक्रार करू शकता.','Your name':'तुमचे नाव','First name':'पहिले नाव','Middle name':'मधले नाव','(optional)':'(ऐच्छिक)','Last name':'आडनाव','Ship details':'जहाजाचा तपशील','Identify the ship by':'जहाज ओळखण्याचा प्रकार','IMO number':'IMO क्रमांक','Ship name':'जहाजाचे नाव','IMO number or ship name':'IMO क्रमांक किंवा जहाजाचे नाव','Enter the ship name or IMO number':'जहाजाचे नाव किंवा IMO क्रमांक टाका','If you cannot find the ship in Left Aboard, you can still submit its details here.':'Left Aboard मध्ये जहाज सापडले नाही तरी त्याचा तपशील येथे पाठवू शकता.','Can you find it in Left Aboard?':'Left Aboard मध्ये ते सापडले का?','Not sure':'खात्री नाही','Yes, I found it':'हो, सापडले','No, it is not listed':'नाही, यादीत नाही','What would you like to report?':'तुम्हाला काय कळवायचे आहे?','Share what happened, including dates or location if known.':'काय घडले ते सांगा; तारीख किंवा ठिकाण माहीत असल्यास लिहा.','Describe the concern and any useful context (at least 20 characters).':'समस्या आणि उपयुक्त माहिती लिहा (किमान 20 अक्षरे).','Contact details':'संपर्क तपशील','Both are required so Left Aboard can follow up about this report.':'या तक्रारीबद्दल संपर्कासाठी दोन्ही आवश्यक आहेत.','Phone number':'फोन नंबर','Email address':'ईमेल पत्ता','I agree Left Aboard may use these contact details to follow up about this report.':'या तक्रारीबद्दल संपर्कासाठी Left Aboard माझे तपशील वापरू शकते, यास मी सहमती देतो/देते.','Your report and contact details will be emailed to Left Aboard. The website does not save them in a database.':'तुमची तक्रार व संपर्क तपशील Left Aboard ला ईमेल केले जातील. वेबसाइट ते डेटाबेसमध्ये जतन करत नाही.','Leave this field empty':'ही जागा रिकामी ठेवा','Send report':'तक्रार पाठवा',
+  },
+  gu: {
+    'Report a ship or concern':'જહાજ અથવા ચિંતાની જાણ કરો','Tell us what you found. You can report a ship whether or not it appears in our database.':'તમને શું મળ્યું તે જણાવો. જહાજ અમારા ડેટાબેઝમાં હોય કે ન હોય, તમે તેની જાણ કરી શકો છો.','Your name':'તમારું નામ','First name':'પ્રથમ નામ','Middle name':'વચલું નામ','(optional)':'(વૈકલ્પિક)','Last name':'અટક','Ship details':'જહાજની વિગતો','Identify the ship by':'જહાજ ઓળખવાની રીત','IMO number':'IMO નંબર','Ship name':'જહાજનું નામ','IMO number or ship name':'IMO નંબર અથવા જહાજનું નામ','Enter the ship name or IMO number':'જહાજનું નામ અથવા IMO નંબર લખો','If you cannot find the ship in Left Aboard, you can still submit its details here.':'Left Aboardમાં જહાજ ન મળે તો પણ તેની વિગતો અહીં મોકલી શકો છો.','Can you find it in Left Aboard?':'શું તમને તે Left Aboardમાં મળ્યું?','Not sure':'ખાતરી નથી','Yes, I found it':'હા, મળ્યું','No, it is not listed':'ના, યાદીમાં નથી','What would you like to report?':'તમે શું જણાવવા માંગો છો?','Share what happened, including dates or location if known.':'શું બન્યું તે જણાવો; તારીખ કે સ્થળ જાણતા હો તો ઉમેરો.','Describe the concern and any useful context (at least 20 characters).':'સમસ્યા અને ઉપયોગી વિગતો લખો (ઓછામાં ઓછા 20 અક્ષરો).','Contact details':'સંપર્ક વિગતો','Both are required so Left Aboard can follow up about this report.':'આ અહેવાલ અંગે સંપર્ક કરવા બંને જરૂરી છે.','Phone number':'ફોન નંબર','Email address':'ઈમેલ સરનામું','I agree Left Aboard may use these contact details to follow up about this report.':'આ અહેવાલ અંગે સંપર્ક કરવા Left Aboard મારી વિગતો વાપરી શકે તે માટે હું સંમત છું.','Your report and contact details will be emailed to Left Aboard. The website does not save them in a database.':'તમારો અહેવાલ અને સંપર્ક વિગતો Left Aboardને ઈમેલ થશે. વેબસાઇટ તેને ડેટાબેઝમાં સાચવતી નથી.','Leave this field empty':'આ જગ્યા ખાલી રાખો','Send report':'અહેવાલ મોકલો',
+  },
+};
+for (const [locale, strings] of Object.entries(REPORT_TRANSLATIONS)) Object.assign(I18N[locale], strings);
+const reportServerNotice = 'Submitting requires an internet connection to the Left Aboard server.';
+Object.assign(I18N.kn, { [reportServerNotice]: 'ಸಲ್ಲಿಸಲು Left Aboard ಸರ್ವರ್‌ಗೆ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಅಗತ್ಯ.' });
+Object.assign(I18N.ml, { [reportServerNotice]: 'സമർപ്പിക്കാൻ Left Aboard സെർവറിലേക്ക് ഇന്റർനെറ്റ് കണക്ഷൻ ആവശ്യമാണ്.' });
+Object.assign(I18N.hi, { [reportServerNotice]: 'भेजने के लिए Left Aboard सर्वर का इंटरनेट कनेक्शन ज़रूरी है।' });
+Object.assign(I18N.mr, { [reportServerNotice]: 'पाठवण्यासाठी Left Aboard सर्व्हरचे इंटरनेट कनेक्शन आवश्यक आहे.' });
+Object.assign(I18N.gu, { [reportServerNotice]: 'મોકલવા માટે Left Aboard સર્વરનું ઇન્ટરનેટ કનેક્શન જરૂરી છે.' });
 
 const ABOUT_TRANSLATIONS = {
   bn: {
@@ -329,6 +348,15 @@ const ABOUT_TRANSLATIONS = {
   },
 };
 
+const reportPrivacyText = 'No accounts. Ship lookups are not logged or stored. If you submit a report, the name, phone number, email and report details you provide are emailed to Left Aboard for follow-up and are not saved in a website database. The server temporarily uses your network address to limit repeated submissions; this is kept in memory only. Report email delivery requires the online Left Aboard server.';
+Object.assign(ABOUT_TRANSLATIONS.bn, { [reportPrivacyText]: 'কোনও অ্যাকাউন্ট নেই। কোন জাহাজ খোঁজা হয়েছে, তা লগ বা সংরক্ষণ করা হয় না। প্রতিবেদন পাঠালে আপনার নাম, ফোন, ইমেল ও প্রতিবেদনের বিবরণ অনুসরণের জন্য Left Aboard-এ ইমেল করা হয়; ওয়েবসাইটের ডেটাবেসে রাখা হয় না। বারবার জমা ঠেকাতে সার্ভার আপনার নেটওয়ার্ক ঠিকানা সাময়িকভাবে শুধু মেমরিতে রাখে। প্রতিবেদন পাঠাতে Left Aboard-এর অনলাইন সার্ভার দরকার।' });
+Object.assign(ABOUT_TRANSLATIONS.te, { [reportPrivacyText]: 'ఖాతాలు లేవు. ఏ నౌకలను వెతికారో లాగ్ చేయడం లేదా నిల్వ చేయడం లేదు. నివేదిక పంపితే మీ పేరు, ఫోన్, ఇమెయిల్, నివేదిక వివరాలు తదుపరి సంప్రదింపుల కోసం Left Aboard‌కు ఇమెయిల్ అవుతాయి; వెబ్‌సైట్ డేటాబేస్‌లో సేవ్ కావు. పదేపదే సమర్పణలను పరిమితం చేయడానికి సర్వర్ మీ నెట్‌వర్క్ చిరునామాను తాత్కాలికంగా మెమరీలో మాత్రమే ఉంచుతుంది. నివేదిక పంపేందుకు Left Aboard ఆన్‌లైన్ సర్వర్ అవసరం.' });
+Object.assign(ABOUT_TRANSLATIONS.kn, { [reportPrivacyText]: 'ಖಾತೆಗಳಿಲ್ಲ. ಯಾವ ಹಡಗುಗಳನ್ನು ಹುಡುಕಲಾಗಿದೆ ಎಂಬುದನ್ನು ಲಾಗ್ ಮಾಡುವುದಿಲ್ಲ ಅಥವಾ ಉಳಿಸುವುದಿಲ್ಲ. ವರದಿ ಕಳುಹಿಸಿದರೆ, ನಿಮ್ಮ ಹೆಸರು, ಫೋನ್, ಇಮೇಲ್ ಮತ್ತು ವರದಿ ವಿವರಗಳನ್ನು ಮುಂದಿನ ಸಂಪರ್ಕಕ್ಕಾಗಿ Left Aboard‌ಗೆ ಇಮೇಲ್ ಮಾಡಲಾಗುತ್ತದೆ; ವೆಬ್‌ಸೈಟ್ ಡೇಟಾಬೇಸ್‌ನಲ್ಲಿ ಉಳಿಸುವುದಿಲ್ಲ. ಮರುಮರು ಸಲ್ಲಿಕೆಯನ್ನು ತಡೆಯಲು ಸರ್ವರ್ ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್ ವಿಳಾಸವನ್ನು ತಾತ್ಕಾಲಿಕವಾಗಿ ಮೆಮೊರಿಯಲ್ಲಿ ಮಾತ್ರ ಇಡುತ್ತದೆ. ವರದಿ ಕಳುಹಿಸಲು Left Aboard ಆನ್‌ಲೈನ್ ಸರ್ವರ್ ಅಗತ್ಯ.' });
+Object.assign(ABOUT_TRANSLATIONS.ml, { [reportPrivacyText]: 'അക്കൗണ്ടുകളില്ല. തിരഞ്ഞ കപ്പലുകളുടെ വിവരങ്ങൾ ലോഗ് ചെയ്യുകയോ സൂക്ഷിക്കുകയോ ചെയ്യില്ല. റിപ്പോർട്ട് അയച്ചാൽ നിങ്ങളുടെ പേര്, ഫോൺ, ഇമെയിൽ, റിപ്പോർട്ട് വിവരങ്ങൾ തുടർബന്ധത്തിനായി Left Aboard-ലേക്ക് ഇമെയിൽ ചെയ്യും; വെബ്‌സൈറ്റ് ഡാറ്റാബേസിൽ സൂക്ഷിക്കില്ല. ആവർത്തിച്ചുള്ള സമർപ്പണം നിയന്ത്രിക്കാൻ നിങ്ങളുടെ നെറ്റ്‌വർക്ക് വിലാസം സെർവർ താൽക്കാലികമായി മെമ്മറിയിൽ മാത്രം സൂക്ഷിക്കും. റിപ്പോർട്ട് അയയ്ക്കാൻ Left Aboard ഓൺലൈൻ സെർവർ ആവശ്യമാണ്.' });
+Object.assign(ABOUT_TRANSLATIONS.hi, { [reportPrivacyText]: 'कोई खाते नहीं। किन जहाज़ों को खोजा गया, यह लॉग या सहेजा नहीं जाता। रिपोर्ट भेजने पर आपका नाम, फ़ोन, ईमेल और रिपोर्ट का विवरण आगे संपर्क के लिए Left Aboard को ईमेल किया जाएगा; वेबसाइट डेटाबेस में सहेजा नहीं जाएगा। बार-बार भेजने से रोकने के लिए सर्वर आपका नेटवर्क पता अस्थायी रूप से केवल मेमोरी में रखता है। रिपोर्ट भेजने के लिए Left Aboard का ऑनलाइन सर्वर ज़रूरी है।' });
+Object.assign(ABOUT_TRANSLATIONS.mr, { [reportPrivacyText]: 'खाती नाहीत. कोणती जहाजे शोधली याची नोंद ठेवली किंवा साठवली जात नाही. अहवाल पाठवल्यास तुमचे नाव, फोन, ईमेल आणि अहवालाचा तपशील पुढील संपर्कासाठी Left Aboard ला ईमेल केला जाईल; वेबसाइटच्या डेटाबेसमध्ये साठवला जाणार नाही. वारंवार पाठवणे रोखण्यासाठी सर्व्हर तुमचा नेटवर्क पत्ता तात्पुरता फक्त मेमरीत ठेवतो. अहवाल पाठवण्यासाठी Left Aboard चा ऑनलाइन सर्व्हर आवश्यक आहे.' });
+Object.assign(ABOUT_TRANSLATIONS.gu, { [reportPrivacyText]: 'કોઈ એકાઉન્ટ નથી. કયા જહાજો શોધાયા તે લૉગ કે સંગ્રહવામાં આવતું નથી. અહેવાલ મોકલશો તો તમારું નામ, ફોન, ઈમેલ અને અહેવાલની વિગતો અનુસરણ માટે Left Aboardને ઈમેલ થશે; વેબસાઇટના ડેટાબેઝમાં સાચવાશે નહીં. વારંવાર મોકલવાનું મર્યાદિત કરવા સર્વર તમારું નેટવર્ક સરનામું થોડા સમય માટે માત્ર મેમરીમાં રાખે છે. અહેવાલ મોકલવા Left Aboardનો ઑનલાઇન સર્વર જરૂરી છે.' });
+
 function translateValue(value, lang) {
   const leading = value.match(/^\s*/)?.[0] || '';
   const trailing = value.match(/\s*$/)?.[0] || '';
@@ -363,25 +391,76 @@ function renderTop(el, value = '', hint = '7 digits, on your contract and painte
     <div class="bar"><a class="round" href="index.html" aria-label="Back to the start page">${UI.back}</a>
       <a class="brand" href="index.html">${LOGO}<span>Left Aboard</span></a>
       <button class="round" type="button" aria-label="Share this page">${UI.share}</button></div>
-    <form class="search" role="search" novalidate>
-      <input type="text" inputmode="numeric" autocomplete="off" aria-label="Ship IMO number" placeholder="IMO number" value="${esc(value)}">
-      <button type="submit">Check</button>
+    <form class="search" id="search" role="search" novalidate>
+      <input id="imo" type="text" inputmode="numeric" autocomplete="off" aria-label="Ship IMO number" placeholder="Enter a ship's IMO number" value="${esc(value)}">
+      <button type="submit" aria-label="Check this ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </form>
     <p class="search-hint">${esc(hint)}</p></div>`;
   setupSearch(el.querySelector('form'));
   el.querySelector('button.round').addEventListener('click', (e) => sharePage(e.currentTarget));
 }
 
-/** Main navigation shared by every page. */
+function animateDropdown(element, open) {
+  clearTimeout(element._dropdownTimer);
+  delete element._dropdownTimer;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (open) {
+    element.hidden = false;
+    if (!reduceMotion) element.offsetHeight;
+    element.classList.add('is-open');
+  } else {
+    if (element.hidden) return;
+    element.classList.remove('is-open');
+    if (reduceMotion) {
+      element.hidden = true;
+      return;
+    }
+    element._dropdownTimer = setTimeout(() => {
+      element.hidden = true;
+      delete element._dropdownTimer;
+    }, 190);
+  }
+}
+
 function renderTabs(active) {
   const tab = (key, icon, href, label) => `<a href="${href}"${active === key ? ' class="on" aria-current="page"' : ''}>${UI[icon]}<span>${label}</span></a>`;
   const nav = document.createElement('nav');
   nav.className = 'tabs';
   nav.setAttribute('aria-label', 'Main');
-  nav.innerHTML = tab('home', 'home', 'index.html', 'Home') + tab('ship', 'list', 'check.html', 'Ships')
-    + `<a class="fab" href="check.html?new" aria-label="Check a ship">${UI.search}</a>`
-    + tab('globe', 'globe', 'globe.html', 'Globe') + tab('about', 'about', 'about.html', 'About');
+  nav.innerHTML = `<a class="fab" href="check.html?new" aria-label="Check a ship">${UI.search}</a>`
+    + tab('home', 'home', 'index.html', 'Home') + tab('ship', 'list', 'check.html', 'Ships')
+    + tab('globe', 'globe', 'globe.html', 'Globe') + tab('about', 'about', 'about.html', 'About')
+    + tab('report', 'flag', 'report.html', 'Report');
   document.body.appendChild(nav);
+  const navWrap = document.createElement('div');
+  navWrap.className = 'compact-nav';
+  navWrap.innerHTML = `<button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="compact-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <nav class="compact-menu" id="compact-menu" aria-label="Main menu" hidden>
+      <a href="index.html" data-nav-link="home">${UI.home}<span>Home</span></a>
+      <a href="check.html" data-nav-link="ship">${UI.list}<span>Ships</span></a>
+      <a href="check.html?new" data-nav-link="check">${UI.search}<span>Check a ship</span></a>
+      <a href="globe.html" data-nav-link="globe">${UI.globe}<span>Globe</span></a>
+      <a href="about.html" data-nav-link="about">${UI.about}<span>About</span></a>
+      <a href="report.html" data-nav-link="report">${UI.flag}<span>Report</span></a>
+    </nav>`;
+  document.body.appendChild(navWrap);
+  const navToggle = navWrap.querySelector('.menu-toggle');
+  const navMenu = navWrap.querySelector('.compact-menu');
+  const closeNavMenu = () => {
+    animateDropdown(navMenu, false);
+    navToggle.setAttribute('aria-expanded', 'false');
+    navToggle.setAttribute('aria-label', 'Open navigation menu');
+  };
+  navToggle.addEventListener('click', () => {
+    closeMenu();
+    const open = navToggle.getAttribute('aria-expanded') !== 'true';
+    animateDropdown(navMenu, open);
+    navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+  });
+  navMenu.querySelector(`[data-nav-link="${active}"]`)?.setAttribute('aria-current', 'page');
   const languagePickerWrap = document.createElement('div');
   languagePickerWrap.className = 'language-picker';
   languagePickerWrap.innerHTML = `<button class="language-toggle" type="button" aria-label="Choose language" aria-haspopup="listbox" aria-expanded="false">
@@ -397,7 +476,7 @@ function renderTabs(active) {
   const currentLang = () => {
     try { return localStorage.getItem('leftAboardLanguage') || 'en'; } catch { return 'en'; }
   };
-  const closeMenu = () => { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); };
+  const closeMenu = () => { animateDropdown(menu, false); toggle.setAttribute('aria-expanded', 'false'); };
   const setLanguage = (code) => {
     try { localStorage.setItem('leftAboardLanguage', code); } catch { /* The current page still changes language. */ }
     toggle.querySelector('.language-code').textContent = LANGUAGE_OPTIONS.find(([key]) => key === code)?.[2] || 'EN';
@@ -408,8 +487,10 @@ function renderTabs(active) {
     closeMenu();
   };
   toggle.addEventListener('click', () => {
-    menu.hidden = !menu.hidden;
-    toggle.setAttribute('aria-expanded', String(!menu.hidden));
+    closeNavMenu();
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    animateDropdown(menu, open);
+    toggle.setAttribute('aria-expanded', String(open));
   });
   menu.addEventListener('click', (event) => {
     const option = event.target.closest('[data-lang]');
@@ -417,9 +498,13 @@ function renderTabs(active) {
   });
   document.addEventListener('click', (event) => {
     if (!languagePickerWrap.contains(event.target)) closeMenu();
+    if (!navWrap.contains(event.target)) closeNavMenu();
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') { closeMenu(); toggle.focus(); }
+    if (event.key === 'Escape') {
+      if (!menu.hidden) { closeMenu(); toggle.focus(); }
+      if (!navMenu.hidden) { closeNavMenu(); navToggle.focus(); }
+    }
   });
   setLanguage(currentLang());
   new MutationObserver(() => applyLanguage(currentLang())).observe(document.body, { childList: true, subtree: true });
