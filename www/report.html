@@ -27,13 +27,13 @@
         <h2 id="report-name-heading">Your name</h2>
         <div class="report-name-grid">
           <label>First name <span aria-hidden="true">*</span>
-            <input name="First name" type="text" autocomplete="given-name" maxlength="80" required>
+            <input name="First name" type="text" autocomplete="given-name" maxlength="80" placeholder="John" required>
           </label>
           <label>Middle name <span class="optional">(optional)</span>
-            <input name="Middle name (optional)" type="text" autocomplete="additional-name" maxlength="80">
+            <input name="Middle name (optional)" type="text" autocomplete="additional-name" maxlength="80" placeholder="Smith">
           </label>
           <label>Last name <span aria-hidden="true">*</span>
-            <input name="Last name" type="text" autocomplete="family-name" maxlength="80" required>
+            <input name="Last name" type="text" autocomplete="family-name" maxlength="80" placeholder="Doe" required>
           </label>
         </div>
       </section>
@@ -69,16 +69,16 @@
         <p class="report-help">Both are required so Left Aboard can follow up about this report.</p>
         <div class="report-contact-grid">
           <label>Phone number <span aria-hidden="true">*</span>
-            <input name="Phone number" type="tel" autocomplete="tel" inputmode="tel" minlength="7" maxlength="32" pattern="[+0-9() .-]{7,32}" required>
+            <input name="Phone number" type="tel" autocomplete="tel" placeholder="(XXX) XXX-XXXX" inputmode="tel" maxlength="14" pattern="\([0-9]{3}\) [0-9]{3}-[0-9]{4}" required>
           </label>
           <label>Email address <span aria-hidden="true">*</span>
-            <input name="Email address" type="email" autocomplete="email" maxlength="254" required>
+            <input name="Email address" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
           </label>
         </div>
         <label class="report-consent"><input type="checkbox" name="I agree Left Aboard may use these contact details to follow up about this report." required>
           I agree Left Aboard may use these contact details to follow up about this report.
         </label>
-        <p class="report-privacy">Your report and contact details are sent to Left Aboard through Formspree, which processes submissions and may store them in your Formspree account.</p>
+        <p class="report-privacy">Your report and contact details are sent to Left Aboard through Formspree, which processes submissions.</p>
         <p class="report-privacy">Submitting requires an internet connection to Formspree. See <a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">Formspree's privacy policy</a>.</p>
       </section>
 
@@ -89,6 +89,7 @@
     </form>
   </main>
   <script src="js/common.js"></script>
+  <script src="js/report.js"></script>
   <script>renderTabs('report');</script>
 </body>
 </html>
