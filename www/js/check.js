@@ -1,5 +1,3 @@
-// Ship tab: the IMO search, plus India's list to browse by name for people who do not have the number yet.
-// Data comes from getIndiaList() in js/data.js (the team's /api/india/list, or the bundled copy when there is no server).
 renderTop(document.getElementById('top'));
 renderTabs('ship');
 const params = new URLSearchParams(location.search);

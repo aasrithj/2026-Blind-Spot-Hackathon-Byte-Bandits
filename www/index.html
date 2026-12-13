@@ -4,57 +4,40 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#eaf5fe">
-  <title>Left Aboard | Check a ship before you board</title>
-  <meta name="description" content="Free ship check for Indian seafarers: type the IMO number and see if India has blacklisted or restricted the ship.">
-  <meta property="og:title" content="Left Aboard: check a ship before you board">
-  <meta property="og:description" content="Type a ship's IMO number. See India's verdict in seconds. Free.">
+  <title>Left Aboard | Know the ship before you sign</title>
+  <meta name="description" content="Left Aboard helps Indian seafarers check ships for restrictions, abandonment history, sanctions and other warning signs before signing a contract.">
+  <meta property="og:title" content="Left Aboard: know the ship before you sign">
+  <meta property="og:description" content="A free ship checking tool for Indian seafarers and their families.">
   <link rel="icon" href="img/icon.svg">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/home.css">
 </head>
 <body class="home">
   <div class="hero" aria-hidden="true">
-    <img src="img/logo.svg" alt="" width="320" height="320">
+    <img src="img/ship-logo.svg" alt="" width="320" height="320">
     <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 60c180-50 360-50 540 0s360 50 540 0 240-40 360-20v80H0z" fill="rgba(255,255,255,.5)"/><path d="M0 80c200-40 400-40 600 0s400 40 600 0 160-20 240-10v50H0z" fill="#f6fafe"/></svg>
   </div>
-
   <main class="pitch">
     <section class="intro">
-      <p class="eyebrow">Free for Indian seafarers</p>
-      <h1>Check a ship before you board.</h1>
-      <p class="intro-lead">Left Aboard is a free tool that helps Indian seafarers check a ship before they sign a contract.</p>
+      <p class="eyebrow">A clearer picture before you board</p>
+      <h1>Know the ship before you sign.</h1>
+      <p class="intro-copy">Left Aboard is a free tool that helps Indian seafarers and their families check a ship before a contract is signed.</p>
       <form class="search" id="search" role="search" novalidate>
-        <input id="imo" type="text" inputmode="numeric" autocomplete="off" aria-label="Ship IMO number" placeholder="IMO number">
+        <input id="imo" type="text" inputmode="numeric" autocomplete="off" aria-label="Ship IMO number" placeholder="Enter a ship's IMO number">
         <button type="submit" aria-label="Check this ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </form>
-      <p class="search-hint">7 digits, on your contract. <a href="check.html">Find it by name</a></p>
+      <p class="search-hint">7 digits, on your contract. <a href="check.html">Find a ship by name</a></p>
     </section>
 
-    <section class="split">
-      <div class="split-text">
-        <p class="eyebrow">The problem</p>
-        <h2>India has the most abandoned seafarers of any country.</h2>
-        <p class="stat"><b>1,125</b><span>Indian seafarers abandoned in 2025 alone</span></p>
-        <p>They were left on ships without wages, food, or a way home.</p>
+    <section class="feature-row context-row" aria-labelledby="why-title">
+      <div class="feature-copy">
+        <p class="eyebrow">The risk is real</p>
+        <h2 id="why-title">Too much critical information is hard to find.</h2>
+        <p>India has more abandoned seafarers than any other country: 1,125 in 2025 alone, left aboard without wages, food or a way home.</p>
+        <p>India's shipping regulator has restricted 366 ships linked to abandonment and requires recruitment agencies to check ships against the international abandonment database. The warnings are scattered across government documents, slow databases and sanctions lists, and are difficult to check on a phone.</p>
       </div>
-      <div class="split-visual">
-        <div class="rowcard" id="chartcard" hidden>
-          <h3><span>Crews abandoned, by year</span></h3>
-          <div class="bars" id="bars"></div>
-          <p class="src-note" id="chartnote"></p>
-        </div>
-      </div>
-    </section>
-
-    <section class="split">
-      <div class="split-text">
-        <p class="eyebrow">The rules</p>
-        <h2>India has restricted 366 ships linked to abandonment.</h2>
-        <p>India's shipping regulator now requires recruitment agencies to check every ship against the international abandonment database.</p>
-        <p>But that information is scattered across a government PDF, a slow international database and several sanctions lists, and none of it is easy for a seafarer to check on a phone.</p>
-      </div>
-      <div class="split-visual">
-        <div class="rowcard ringcard" id="ringcard" hidden>
+      <div class="feature-visual stats-visual" aria-label="India's ship warning lists and crew abandonment history">
+        <section class="rowcard ringcard" id="ringcard" hidden>
           <svg class="ring" viewBox="0 0 120 120" role="img" aria-labelledby="ringlabel">
             <circle cx="60" cy="60" r="46" class="track"/>
             <circle cx="60" cy="60" r="46" class="arc" id="arc"/>
@@ -65,48 +48,29 @@
             <a href="check.html?list=blacklisted"><i class="dot bad"></i><b id="n-black"></b> blacklisted</a>
             <a href="check.html?list=restricted"><i class="dot warn"></i><b id="n-restr"></b> restricted</a>
           </div>
-        </div>
+        </section>
+        <section class="rowcard chartcard" id="chartcard" hidden>
+          <h3><span>Crews abandoned, by year</span></h3>
+          <div class="bars" id="bars"></div>
+          <p class="src-note" id="chartnote"></p>
+        </section>
       </div>
     </section>
-
-    <section class="checks">
-      <p class="eyebrow">What Left Aboard does</p>
-      <h2>It brings it together.</h2>
-      <p class="checks-lead">Enter a ship's IMO number and in seconds you see:</p>
-      <ul class="checkgrid">
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-          <h3>India's verdict</h3>
-          <p>Whether it is blacklisted or restricted by India.</p>
-        </li>
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 11h8M5 14c0 4 3 7 7 7s7-3 7-7"/></svg>
-          <h3>Abandonment history</h3>
-          <p>Whether it has abandoned crews before.</p>
-        </li>
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
-          <h3>Sanctions</h3>
-          <p>Whether it is sanctioned as part of the "shadow fleet."</p>
-        </li>
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <h3>Movement</h3>
-          <p>Whether it has been sitting still for months, a common sign of an abandoned ship.</p>
-        </li>
-      </ul>
-    </section>
-
-    <section class="closing">
-      <h2>The same warning signs regulators use, before you board.</h2>
-      <p>Left Aboard doesn't replace official checks. It gives seafarers and their families the same warning signs that regulators use.</p>
-      <div class="closing-actions">
-        <a class="btn" href="#search">Check a ship</a>
-        <a class="btn ghost" href="about.html">How it works</a>
+    <section class="feature-row how-row" aria-labelledby="how-title">
+    <div class="feature-visual reassurance" aria-hidden="true">
+        <div class="reassurance-mark"><img src="img/ship-logo.svg" alt="" width="68" height="68"></div>
+        <p>Check first.<br><strong>Board informed.</strong></p>
+        <span>Free for seafarers and families</span>
+      </div>
+      <div class="feature-copy">
+        <p class="eyebrow">One quick check</p>
+        <h2 id="how-title">Useful warning signs, together.</h2>
+        <p>Enter a ship's IMO number to see whether it is blacklisted or restricted by India, has abandoned crews before, appears on sanctions lists linked to the shadow fleet, or has been sitting still for months.</p>
+        <p>These clues can point to risk. They do not replace official checks. Left Aboard puts the same kinds of warning signs used by regulators within reach of seafarers and their families, before they board.</p>
+        <a class="primary-link" href="about.html">Learn how the checks work <span aria-hidden="true">→</span></a>
       </div>
     </section>
   </main>
-
   <script src="js/common.js"></script>
   <script src="js/data.js"></script>
   <script src="js/home.js"></script>

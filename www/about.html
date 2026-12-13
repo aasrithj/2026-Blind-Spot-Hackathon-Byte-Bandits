@@ -12,7 +12,7 @@
 <body>
   <header class="top" id="top"></header>
   <main class="wrap prose">
-    <img src="img/logo.svg" alt="Left Aboard logo: a ship listing in the water" width="150" height="150" style="display:block;margin:0 auto;mix-blend-mode:multiply">
+    <img src="img/ship-logo.svg" alt="Left Aboard logo" width="150" height="150" style="display:block;margin:0 auto;mix-blend-mode:multiply">
     <h1>About Left Aboard</h1>
     <p class="lead" style="margin-bottom:14px">A free ship check for Indian seafarers, built by students. Tap a heading to read more.</p>
     <details class="acc" open><summary>What this can't do</summary>
@@ -88,6 +88,47 @@
   <script>
     renderTop(document.getElementById('top'));
     renderTabs('about');
+    document.querySelectorAll('.acc').forEach((details) => {
+      const summary = details.querySelector('summary');
+      const content = document.createElement('div');
+      content.className = 'acc-content';
+      while (summary.nextSibling) content.append(summary.nextSibling);
+      details.append(content);
+      let closing = false;
+      content.style.height = details.open ? 'auto' : '0px';
+      summary.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (!details.open) {
+          details.open = true;
+          closing = false;
+          content.style.height = '0px';
+          content.offsetHeight;
+          content.style.height = `${content.scrollHeight}px`;
+          return;
+        }
+        if (closing) {
+          const currentHeight = content.getBoundingClientRect().height;
+          closing = false;
+          content.style.height = `${currentHeight}px`;
+          content.offsetHeight;
+          content.style.height = `${content.scrollHeight}px`;
+          return;
+        }
+        closing = true;
+        content.style.height = `${content.scrollHeight}px`;
+        content.offsetHeight;
+        content.style.height = '0px';
+      });
+      content.addEventListener('transitionend', (event) => {
+        if (event.propertyName !== 'height') return;
+        if (closing && content.style.height === '0px') {
+          details.open = false;
+          closing = false;
+        } else if (details.open && !closing) {
+          content.style.height = 'auto';
+        }
+      });
+    });
     // Fill in the real data dates from the server, so this page cannot drift from what the API uses.
     getHealth().then((h) => {
       document.getElementById('d-india').textContent = niceDate(h.india.as_of) + (h.india.is_sample ? ' (demo data)' : '');

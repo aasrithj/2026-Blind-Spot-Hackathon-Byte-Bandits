@@ -1,8 +1,3 @@
-// Ship page: ship.html?imo=<number>. One call to getCheck() (js/data.js), then plain HTML.
-// Order on the page: India's verdict first, then the evidence, then what to do.
-// Anything we have no data for (for example ship movement without a position feed) is left out
-// instead of shown as an empty box.
-
 const imoParam = new URLSearchParams(location.search).get('imo') || '';
 const cardEl = document.getElementById('card');
 renderTop(document.getElementById('top'), imoParam);
@@ -24,7 +19,6 @@ const row = (title, body, count = '', id = '') => `<section class="rowcard"${id 
 const realCases = (d) => (d.abandonments.is_sample ? [] : d.abandonments.cases);
 const hasMovement = (d) => d.position.mode && d.position.mode !== 'none';
 
-// ---- pieces of the page ------------------------------------------------------------------
 function verdictSection(d) {
   const t = VERDICT_TEXT[d.verdict.level];
   const src = d.india.found
@@ -33,7 +27,6 @@ function verdictSection(d) {
   return banner(d.verdict.level, t.title, t.line, src);
 }
 
-// Tiles under the verdict, one per extra check. They sit next to India's verdict but never change it.
 // "None found" is grey, never green: it means not found in our sources, not safe.
 function tiles(d) {
   const tile = (cls, icon, value, label, to) => `<a class="tile ${cls}" href="#${to}"><span class="ic">${icon}</span>
@@ -130,7 +123,6 @@ function nextSteps(d) {
   </ul><button class="btn" id="share" type="button">Share this result</button>`);
 }
 
-// ---- states ------------------------------------------------------------------------------
 function showInvalid(typed) {
   const digits = String(typed || '').replace(/\D/g, '');
   const sevenButWrong = digits.length === 7;

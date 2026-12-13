@@ -1,9 +1,4 @@
-// "The Still Ships": the landing-page globe.
-//   cool dots  = ships heard on AIS (real positions from /api/live). Each one drifts forward along its
-//                real course and then starts again, so you can see which way traffic flows. The drift is
-//                sped up many times; the starting positions are real.
-//   warm dots  = ships where a crew abandonment was reported (/api/still-ships). They do not move.
-// Uses globe.gl (MIT). This file is only loaded on the landing page, never on the lookup pages.
+// globe.gl is MIT-licensed.
 
 const SMALL = window.innerWidth < 700;                                   // phones: fewer points, no trails
 const CALM = window.matchMedia('(prefers-reduced-motion: reduce)').matches; // no rotation, no drift
@@ -44,7 +39,6 @@ controls.autoRotateSpeed = 0.35;
 controls.enableZoom = !SMALL;   // on phones, do not trap the finger in a zoom gesture
 window.addEventListener('resize', () => globe.width(el.clientWidth).height(el.clientHeight));
 
-// ---- moving ships ------------------------------------------------------------------------
 // Each ship: { lat0, lon0 (real position), dLat, dLon (drift per cycle), phase (so they don't all restart together) }
 let movers = [];
 let anchored = [];   // ships reporting under 0.5 knots: shown dimmer, no drift
@@ -58,7 +52,6 @@ function loadShips(rows) {
     const dist = Math.min(sog, 25) * DEG_PER_KNOT;
     movers.push({ lat0: lat, lon0: lon, dLat: Math.cos(rad) * dist, dLon: (Math.sin(rad) * dist) / Math.max(0.2, Math.cos((lat * Math.PI) / 180)), phase: Math.random() });
   }
-  // One particle object per ship per trail step; positions are filled in on every frame.
   for (const set of trailSets) set.list = movers.map(() => ({ lat: 0, lng: 0 }));
   placeMovers(performance.now());
   applyParticles();
@@ -93,7 +86,6 @@ function applyParticles() {
     });
 }
 
-// Re-place the drifting ships about 30 times a second.
 let lastFrame = 0;
 function frame(now) {
   if (!CALM && movers.length && now - lastFrame > 33) {
@@ -108,7 +100,6 @@ requestAnimationFrame(frame);
 async function refreshLive() {
   const data = await getLive(MAX_SHIPS);
   loadShips(data.ships);
-  // The legend line for moving ships only appears when there are some to show.
   const n = data.count.toLocaleString('en-IN');
   document.getElementById('feedrow').hidden = data.mode === 'none';
   document.getElementById('feed').textContent = data.mode === 'live' ? `${n} ships, live (drift sped up)` : `${n} ships, recorded ${niceDate(data.as_of)}`;
@@ -116,7 +107,6 @@ async function refreshLive() {
 refreshLive();
 setInterval(refreshLive, 60000);
 
-// ---- still ships -------------------------------------------------------------------------
 const info = document.getElementById('shipinfo');
 let selected = null;
 
@@ -137,7 +127,6 @@ function showShip(s) {
   tick();
 }
 
-// Days since the reported date.
 function tick() {
   if (!selected) return;
   document.getElementById('daynum').textContent = Math.floor((Date.now() - Date.parse(selected.date + 'T00:00:00Z')) / 864e5).toLocaleString('en-IN');
@@ -157,7 +146,6 @@ async function loadStill() {
       .pointLabel((s) => `<div class="daylabel">${esc(s.name)}</div>`)
       .onPointHover((s) => { el.style.cursor = s ? 'pointer' : ''; })
       .onPointClick((s) => showShip(s));
-    // Slow pulse on the most recent cases
     globe.ringsData(CALM ? [] : recent.slice(0, SMALL ? 12 : 60))
       .ringLat('lat').ringLng('lon').ringAltitude(0.006)
       .ringColor(() => (t) => `rgba(255,179,71,${(1 - t) * 0.7})`)
@@ -167,7 +155,6 @@ async function loadStill() {
 loadStill();
 globe.onGlobeClick(() => showShip(null));
 
-// ---- the opening moment: everything moves; then the moving ships dim and the caption appears ----
 setTimeout(() => {
   dimmed = true;
   applyParticles();
@@ -176,7 +163,6 @@ setTimeout(() => {
 
 }   // end of startGlobe
 
-document.getElementById('brand').innerHTML = `${LOGO}<span>Left Aboard</span>`;
 setupSearch(document.getElementById('search'));
 renderTabs('globe');
 
