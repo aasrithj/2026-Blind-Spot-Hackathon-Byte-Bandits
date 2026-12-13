@@ -4,7 +4,7 @@
 
 Blind Spot Hackathon 2026 · team Byte Bandits · Wildcard entry
 
-- Live link: **TODO team: add the deployed URL**
+- Live link: **https://aasrithj.github.io/2026-Blind-Spot-Hackathon-Byte-Bandits/**
 - Demo video: **TODO team: add the video link**
 
 ## What it is
@@ -19,18 +19,16 @@ In 2014, new maritime rules were supposed to stop shipowners from abandoning the
 
 | Fact | Source |
 | --- | --- |
-| 2025: 6,223 seafarers abandoned across 410 ships, the worst year on record | ITF, January 2026 |
-| 2025 was the 6th year in a row that ship abandonments rose | ITF, via Euronews and The Maritime Executive |
-| Indian seafarers were the most abandoned nationality in 2025: 1,125 (also first in 2024) | ITF |
-| In 2025 seafarers were owed $25.8M; ITF recovered $16.5M | ITF, via The Maritime Executive |
-| 82% of ships abandoned in 2025 (337) flew flags of convenience | ITF, via Euronews |
-| 2011 to 2016: only 12 to 19 abandonment cases a year | IMO/ILO Secretariat, via Lloyd's List |
-| 2024: 310 cases reported to the IMO/ILO database, against 142 in 2023 | Lloyd's List |
-| The 2014 amendments to the Maritime Labour Convention required insurance against abandonment, in force 18 January 2017 | IMO |
-| Two-thirds of tanker abandonments involve shadow-fleet vessels | Lloyd's List (ITF and ILO data, 2025) |
+| 2025: 6,223 seafarers abandoned across 410 ships, the worst year on record | [ITF, January 2026](https://www.itfseafarers.org/en/news/seafarer-abandonment-crisis-thousands-left-behind-shippings-worst-year-record) |
+| 2025 was the 6th year in a row that ship abandonments rose | [Business & Human Rights Resource Centre](https://www.business-humanrights.org/my/latest-news/global-over-6000-seafarers-abandoned-in-2025-marking-worst-year-on-record-according-to-itf/) |
+| Indian seafarers were the most abandoned nationality in 2025: 1,125 (also first in 2024) | [Times of India](https://timesofindia.indiatimes.com/india/indian-seafarers-are-most-abandoned-in-the-world-again/articleshow/127319128.cms) |
+| In 2025 seafarers were owed $25.8M; ITF recovered $16.5M | [ITF report, March 2026](https://www.seafarers.org/seafarerslogs/2026/03/itf-report-finds-global-mariner-abandonment-at-all-time-high/) |
+| 82% of ships abandoned in 2025 (337) flew flags of convenience | [BBC](https://www.bbc.com/news/articles/cddg885344do) |
+| 2011 to 2016: only 12 to 19 abandonment cases a year | [Nautilus International](https://www.nautilusshipping.com/news-and-insights/seafarers-abandoned-a-growing-crisis-the-maritime-industry-cannot-ignore) |
+| 2024: 310 cases reported to the IMO/ILO database, against 142 in 2023 | [Business & Human Rights Resource Centre](https://www.business-humanrights.org/my/latest-news/global-over-6000-seafarers-abandoned-in-2025-marking-worst-year-on-record-according-to-itf/) |
+| The 2014 amendments to the Maritime Labour Convention required insurance against abandonment, in force 18 January 2017 | [The Week](https://www.theweek.in/news/maritime/2026/05/15/366-foreign-flagged-ships-now-cannot-hire-indian-seafarers-unless-dg-shipping-issues-new-order.html) |
+| Two-thirds of tanker abandonments involve shadow-fleet vessels | [Lloyd's List](https://www.lloydslist.com/LL1156165/Two-thirds-of-tanker-abandonments-involve-shadow-fleet-vessels) |
 | 14 May 2026: India lists 366 ships (278 restricted, 88 blacklisted) and tells agencies to check the ILO/IMO database before hiring | [DGS Order No. 08 of 2026](https://dgma.gov.in/download/1778822327_6a06acb7b7756_dgs-order-no08-of-2026.pdf) |
-
-**TODO team:** add a link next to each ITF, Lloyd's List and IMO figure before submitting. These figures come from the planning brief; only the DGS order was re-checked while building.
 
 ### The Wildcard case
 
@@ -47,7 +45,18 @@ Seafarers move most of the world's trade, yet they work out of sight of everyone
 
 We do not claim nobody cares. We claim nobody has turned this scattered official data into a one-step check a seafarer can do on a phone.
 
-**TODO team:** list the searches you ran to check that no such tool exists, and what you found.
+**Prior-art searches, checked 13 December 2026:**
+
+| Search | What we found |
+| --- | --- |
+| GitHub: `"ship abandonment" IMO` | 0 public repositories matching that exact search |
+| GitHub: `seafarer ship abandonment IMO` | 0 public repositories matching that search |
+| GitHub: `maritime sanctions IMO ship` | 0 public repositories matching that search |
+| Web: `Indian seafarer ship IMO abandonment sanctions check tool` | Search results contained general maritime, seafarer and government resources, but no clearly comparable one-step phone tool combining India's list, abandonment cases, sanctions and ship position |
+| Web: `ILO IMO abandonment database search ship IMO number` | The ILO/IMO database is the principal abandonment record, but it is presented as a separate search/database rather than a combined pre-boarding check |
+| Web: `DGS Order 08 2026 ship IMO restricted blacklisted search` | Results led mainly to the order, news coverage and an OCR-scanned PDF, not a public phone-first IMO lookup |
+
+This is a targeted prior-art review, not proof that every possible product or private service has been inventoried.
 
 ## How it works
 
@@ -206,10 +215,14 @@ npm run import:ilo -- path/to/ilo-cases.csv
 
 ## Declarations
 
-- **Earlier code:** the first version of the backend (`server.js`, `lib/imo.js`, `lib/parseIndia.js`, `lib/pdfText.js`, the importer and tests) came from an earlier AI-assisted session on 12 December 2026, during the hacking period. It was added unchanged in its own commit and then extended.
-- **AI tools:** Claude (Anthropic) was used for research, planning, backend code, front-end code and drafting this README. The team reviews the code and can explain it.
+- **Earlier code:** some initial backend code (`server.js`, `lib/imo.js`, `lib/parseIndia.js`, `lib/pdfText.js`, the importer and tests) received AI assistance during an earlier session on 12 December 2026. It was added in its own commit and then extended by the team.
+- **AI tools:** Claude (Anthropic), OpenAI Codex and GitHub Copilot were used mainly for debugging, with additional help on research, planning, some code, and documentation. The team wrote and reviewed the rest of the project and can explain the work.
 - **Credits:** every library, dataset and asset with its licence is in [CREDITS.md](CREDITS.md).
 
 ## Team
 
-**TODO team: names and schools.**
+- Aasrith Jangala (High School Freshman at the Center for Information Technology @ Deep Run High School)
+
+- Koundinya Namuduri (High School Freshman at the IB Program @ J.R. Tucker High School)
+
+- Abhaya Pullela (High School Freshman at the Center for Information Technology @ Deep Run High School)
