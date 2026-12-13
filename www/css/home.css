@@ -21,6 +21,7 @@ body {
   position: relative;
   display: flex;
   height: clamp(220px, 36vh, 390px);
+  margin-top: calc(-86px - env(safe-area-inset-top));
   align-items: center;
   justify-content: center;
   overflow: hidden;
@@ -31,6 +32,7 @@ body {
   height: auto;
   margin-bottom: 18px;
   mix-blend-mode: multiply;
+  transform: translateY(calc(48px + env(safe-area-inset-top)));
 }
 .hero .wave {
   position: absolute;
@@ -43,8 +45,9 @@ body {
 
 .pitch {
   width: min(100% - 40px, 1120px);
-  margin: 0 auto;
+  margin: calc(86px + env(safe-area-inset-top)) auto 0;
   padding: 20px 0 56px;
+  margin-top: calc(10px + env(safe-area-inset-top));
 }
 .intro {
   max-width: 760px;
@@ -261,6 +264,8 @@ body {
   text-decoration: none;
   transition: none;
 }
+
+.
 .primary-link:hover,
 .primary-link:focus-visible { background-color: transparent; }
 .reassurance {
