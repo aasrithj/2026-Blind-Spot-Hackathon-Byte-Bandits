@@ -5,7 +5,7 @@
 Blind Spot Hackathon 2026 · team Byte Bandits · Wildcard entry
 
 - Live link: **https://aasrithj.github.io/2026-Blind-Spot-Hackathon-Byte-Bandits/**
-- Demo video: **TODO team: add the video link**
+- Demo video: **https://www.youtube.com/watch?v=M-LDPbQJyeM**
 
 ## What it is
 
