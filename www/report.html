@@ -21,7 +21,8 @@
       <p>Tell us what you found. You can report a ship whether or not it appears in our database.</p>
     </header>
 
-    <form class="report-form" action="/api/report" method="post" accept-charset="utf-8">
+    <form class="report-form" action="https://formspree.io/f/xoewdwvy" method="POST" accept-charset="utf-8">
+      <input type="hidden" name="_subject" value="New ship report for Left Aboard">
       <section class="report-section" aria-labelledby="report-name-heading">
         <h2 id="report-name-heading">Your name</h2>
         <div class="report-name-grid">
@@ -77,8 +78,8 @@
         <label class="report-consent"><input type="checkbox" name="contact_consent" required>
           I agree Left Aboard may use these contact details to follow up about this report.
         </label>
-        <p class="report-privacy">Your report and contact details will be emailed to Left Aboard. The website does not save them in a database.</p>
-        <p class="report-privacy">Submitting requires an internet connection to the Left Aboard server.</p>
+        <p class="report-privacy">Your report and contact details are sent to Left Aboard through Formspree, which processes submissions and may store them in your Formspree account.</p>
+        <p class="report-privacy">Submitting requires an internet connection to Formspree. See <a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">Formspree's privacy policy</a>.</p>
       </section>
 
       <div class="report-trap" aria-hidden="true">
