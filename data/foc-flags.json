@@ -1,0 +1,24 @@
+{
+ "source": "ITF, \"Current registries listed as FOCs\" (48 registries declared flags of convenience by the ITF Fair Practices Committee)",
+ "source_url": "https://www.itfseafarers.org/en/issues/flags-of-convenience/current-registries-listed-focs",
+ "checked_at": "2026-12-12",
+ "note": "France (FIS) and Germany (GIS) are on the list only for their international second registers. A flag name alone cannot tell which register a ship is in, so we do not mark French or German ships.",
+ "registries": [
+  { "name": "Antigua and Barbuda" }, { "name": "Bahamas" }, { "name": "Barbados" }, { "name": "Belize" },
+  { "name": "Bermuda" }, { "name": "Bolivia", "aliases": ["Bolivia (Plurinational State of)"] }, { "name": "Cameroon" },
+  { "name": "Cayman Islands" }, { "name": "Comoros" }, { "name": "Cook Islands" }, { "name": "Curacao", "aliases": ["Curaçao"] },
+  { "name": "Cyprus" }, { "name": "Dominica" }, { "name": "Equatorial Guinea" }, { "name": "Eswatini" }, { "name": "Faroe Islands" },
+  { "name": "French International Ship Registry (FIS)", "not_detectable": true }, { "name": "Gabon" }, { "name": "Gambia", "aliases": ["The Gambia"] },
+  { "name": "German International Ship Registry (GIS)", "not_detectable": true }, { "name": "Georgia" }, { "name": "Gibraltar" },
+  { "name": "Guinea-Bissau" }, { "name": "Honduras" }, { "name": "Jamaica" }, { "name": "Lebanon" }, { "name": "Liberia" }, { "name": "Malta" },
+  { "name": "Madeira" }, { "name": "Marshall Islands" }, { "name": "Mauritius" }, { "name": "Moldova", "aliases": ["Republic of Moldova", "Moldova, Republic of"] },
+  { "name": "Mongolia" }, { "name": "Myanmar" },
+  { "name": "North Korea", "aliases": ["Democratic People's Republic of Korea", "Korea (Democratic People's Republic of)", "DPRK"] },
+  { "name": "Niue" }, { "name": "Palau" }, { "name": "Panama" }, { "name": "San Marino" },
+  { "name": "Sao Tome and Principe", "aliases": ["São Tomé and Príncipe", "Sao Tome and Príncipe"] }, { "name": "Sierra Leone" },
+  { "name": "St Kitts and Nevis", "aliases": ["Saint Kitts and Nevis"] },
+  { "name": "St Vincent", "aliases": ["Saint Vincent and the Grenadines", "St Vincent and the Grenadines"] },
+  { "name": "Sri Lanka" }, { "name": "Tanzania (Zanzibar)", "aliases": ["Tanzania", "United Republic of Tanzania", "Zanzibar"] },
+  { "name": "Togo" }, { "name": "Tuvalu" }, { "name": "Vanuatu" }
+ ]
+}

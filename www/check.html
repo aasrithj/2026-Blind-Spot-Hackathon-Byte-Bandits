@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef6fd">
+  <title>Ship check | Left Aboard</title>
+  <meta name="description" content="Check a ship by IMO number, or browse the ships India has blacklisted or restricted.">
+  <link rel="icon" href="img/icon.svg">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="top" id="top"></header>
+  <main class="wrap">
+    <h2 style="margin-top:10px">Or find it by name</h2>
+    <div class="seg" role="group" aria-label="Which list">
+      <button type="button" id="b-blacklisted" class="on" aria-pressed="true">Blacklisted</button>
+      <button type="button" id="b-restricted" aria-pressed="false">Restricted</button>
+    </div>
+    <input class="filter" id="filter" type="search" placeholder="Type a ship name" aria-label="Filter India's list by ship name">
+    <p class="src-note" id="count" aria-live="polite"></p>
+    <ul class="shiplist" id="list"></ul>
+    <button class="btn alt" id="more" type="button" hidden>Show more</button>
+    <p class="src-note" id="src"></p>
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/check.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "source": "SAMPLE ONLY: made-up placeholder cases on the fake IMO 1234567. Replace by running scripts/import-ilo-csv.js on your ILO snapshot.",
+  "source_url": "https://wwwex.ilo.org/dyn/r/abandonment/seafarers/",
+  "is_sample": true,
+  "cases": [
+    { "imo": "1234567", "ship_name": "SAMPLE SHIP", "flag": "Example flag", "port": "Example port", "date": "2025-03-01", "seafarers": 12, "nationality": "Indian", "status": "Unresolved" },
+    { "imo": "1234567", "ship_name": "SAMPLE SHIP", "flag": "Example flag", "port": "Example port", "date": "2023-08-15", "seafarers": 9, "nationality": "Indian", "status": "Resolved" }
+  ]
+}

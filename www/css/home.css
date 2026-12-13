@@ -1,0 +1,388 @@
+/* Home page. Loaded after app.css. Sky-blue hero with the logo, a wave, one headline, the search, two pictures. */
+body.home {
+  background: #f6fafe;
+}
+.hero {
+  position: relative;
+  height: 36vh;
+  min-height: 220px;
+  background: linear-gradient(170deg, #eaf5fe 0%, #c4e3fa 55%, #86c8f4 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+/* multiply hides the logo file's white backing */
+.hero img {
+  width: min(64vw, 34vh, 320px);
+  height: auto;
+  mix-blend-mode: multiply;
+  margin-bottom: 18px;
+}
+.hero .wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 64px;
+}
+
+.pitch {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 4px 20px 0;
+}
+.pitch h1 {
+  font-size: 31px;
+  line-height: 1.14;
+  font-weight: 600;
+  letter-spacing: -.4px;
+  margin-bottom: 10px;
+}
+.pitch h2 {
+  font-size: 26px;
+  line-height: 1.18;
+  letter-spacing: -.3px;
+  margin: 0 0 12px;
+  text-wrap: balance;
+}
+.eyebrow {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .9px;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 8px;
+}
+
+/* Intro: headline, one line about the tool, the search */
+.intro {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.intro-lead {
+  color: var(--muted);
+  font-size: 18px;
+  margin-bottom: 18px;
+}
+
+/* Split rows: words on the left, a picture on the right. On a phone they stack. */
+.split {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 56px;
+}
+.split-text p {
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.split-text .stat {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.stat b {
+  font-size: 52px;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -1.5px;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+.stat span {
+  font-size: 16px;
+  font-weight: 600;
+}
+/* The picture sits on a soft blue glow; the card is frosted glass over it. */
+.split-visual {
+  position: relative;
+  isolation: isolate;
+  padding: 26px 14px;
+  min-width: 0;
+}
+.split-visual::before,
+.split-visual::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(46px);
+}
+.split-visual::before {
+  inset: 0 22% 28% 0;
+  background: #4da8ee;
+  opacity: .55;
+}
+.split-visual::after {
+  inset: 30% 0 0 34%;
+  background: #223f8f;
+  opacity: .3;
+}
+.split-visual .rowcard {
+  margin-top: 0;
+  background: rgb(255 255 255 / .68);
+  border: 1px solid rgb(255 255 255 / .8);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 14px 40px rgba(20, 90, 150, .16);
+}
+.split-visual .ringcard {
+  margin-top: 0;
+}
+
+/* The four checks */
+.checks {
+  margin-top: 64px;
+}
+.checks-lead {
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.checkgrid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.checkgrid li {
+  background: #fff;
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.checkgrid svg {
+  width: 40px;
+  height: 40px;
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-bottom: 12px;
+}
+.checkgrid h3 {
+  font-size: 17px;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+.checkgrid p {
+  color: var(--muted);
+  font-size: 15.5px;
+}
+
+/* Closing band */
+.closing {
+  margin: 64px 0 24px;
+  padding: 36px 24px;
+  border-radius: 28px;
+  background: linear-gradient(150deg, #0a72c4, #223f8f);
+  color: #fff;
+  text-align: center;
+}
+.closing h2 {
+  max-width: 560px;
+  margin: 0 auto 10px;
+}
+.closing p {
+  max-width: 560px;
+  margin: 0 auto;
+  color: rgb(255 255 255 / .86);
+}
+.closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+.closing .btn {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  margin: 0;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--blue-deep);
+  font-weight: 650;
+  font-size: 16px;
+  text-decoration: none;
+}
+.closing .btn.ghost {
+  background: transparent;
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .6);
+}
+/* round arrow button */
+.pitch .search button {
+  width: 48px;
+  padding: 0;
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pitch .search button svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Ring: India's two lists */
+.ringcard {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 18px;
+}
+.ring {
+  width: 124px;
+  height: 124px;
+  flex: none;
+}
+.ring circle {
+  fill: none;
+  stroke-width: 13;
+  transform: rotate(-90deg);
+  transform-origin: 60px 60px;
+}
+.ring .track {
+  stroke: #f4c05a;
+}
+.ring .arc {
+  stroke: var(--red);
+  stroke-linecap: round;
+}
+.ring text {
+  text-anchor: middle;
+  fill: var(--ink);
+}
+.ring .big {
+  font-size: 26px;
+  font-weight: 600;
+}
+.ring .sub {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.ringtext h3 {
+  margin-bottom: 8px;
+}
+.ringtext a {
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 16.5px;
+  padding: 5px 0;
+}
+.ringtext b {
+  font-weight: 650;
+}
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+.dot.bad {
+  background: var(--red);
+}
+.dot.warn {
+  background: #f4c05a;
+}
+
+/* Bars: abandonments by year */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 150px;
+  margin-top: 6px;
+}
+.bar {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.bar .n {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.bar .col {
+  flex: 1;
+  width: 100%;
+  max-width: 44px;
+  background: var(--blue-soft);
+  border-radius: 12px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.bar .col i {
+  display: block;
+  width: 100%;
+  background: var(--blue);
+  border-radius: 12px;
+}
+.bar .y {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (min-width: 700px) {
+  .hero {
+    height: 40vh;
+  }
+  .intro {
+    text-align: center;
+  }
+  .pitch h1 {
+    font-size: 38px;
+  }
+}
+@media (min-width: 820px) {
+  .pitch h2 {
+    font-size: 32px;
+  }
+  .split {
+    flex-direction: row;
+    align-items: center;
+    gap: 56px;
+    margin-top: 88px;
+  }
+  .split-text,
+  .split-visual {
+    flex: 1 1 0;
+  }
+  .split-visual {
+    padding: 44px 32px;
+  }
+  .checks {
+    margin-top: 96px;
+  }
+  .checkgrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .closing {
+    margin-top: 96px;
+    padding: 56px 32px;
+  }
+}
+
+/* The closing button jumps back to the search; keep it clear of the floating tabs. */
+#search {
+  scroll-margin-top: 240px;
+}

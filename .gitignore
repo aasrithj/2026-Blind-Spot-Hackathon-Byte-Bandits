@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Build output
+/dist/
+# Re-downloadable source data
+data/raw/maritime.csv
+
+# Secrets and re-downloadable source files
+.env
+data/raw/sanctions/
+data/raw/ilo-home.html
+.claude/
+.DS_Store
