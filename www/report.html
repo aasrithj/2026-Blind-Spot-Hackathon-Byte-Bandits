@@ -22,18 +22,18 @@
     </header>
 
     <form class="report-form" action="https://formspree.io/f/xoewdwvy" method="POST" accept-charset="utf-8">
-      <input type="hidden" name="_subject" value="New ship report for Left Aboard">
+      <input type="hidden" name="subject" value="New ship report for Left Aboard">
       <section class="report-section" aria-labelledby="report-name-heading">
         <h2 id="report-name-heading">Your name</h2>
         <div class="report-name-grid">
           <label>First name <span aria-hidden="true">*</span>
-            <input name="first_name" type="text" autocomplete="given-name" maxlength="80" required>
+            <input name="First name" type="text" autocomplete="given-name" maxlength="80" required>
           </label>
           <label>Middle name <span class="optional">(optional)</span>
-            <input name="middle_name" type="text" autocomplete="additional-name" maxlength="80">
+            <input name="Middle name (optional)" type="text" autocomplete="additional-name" maxlength="80">
           </label>
           <label>Last name <span aria-hidden="true">*</span>
-            <input name="last_name" type="text" autocomplete="family-name" maxlength="80" required>
+            <input name="Last name" type="text" autocomplete="family-name" maxlength="80" required>
           </label>
         </div>
       </section>
@@ -42,15 +42,15 @@
         <h2 id="report-ship-heading">Ship details</h2>
         <fieldset class="report-options">
           <legend>Identify the ship by</legend>
-          <label><input type="radio" name="reference_type" value="imo" checked> IMO number</label>
-          <label><input type="radio" name="reference_type" value="name"> Ship name</label>
+          <label><input type="radio" name="Identify the ship by" value="IMO number" checked> IMO number</label>
+          <label><input type="radio" name="Identify the ship by" value="Ship name"> Ship name</label>
         </fieldset>
         <label class="report-field">IMO number or ship name <span aria-hidden="true">*</span>
-          <input name="reference_value" type="text" maxlength="120" autocomplete="off" placeholder="Enter the ship name or IMO number" required>
+          <input name="IMO number or ship name" type="text" maxlength="120" autocomplete="off" placeholder="Enter the ship name or IMO number" required>
         </label>
         <p class="report-help">If you cannot find the ship in Left Aboard, you can still submit its details here.</p>
         <label class="report-field">Can you find it in Left Aboard?
-          <select name="database_status" required>
+          <select name="Can you find it in Left Aboard?" required>
             <option value="unsure" selected>Not sure</option>
             <option value="listed">Yes, I found it</option>
             <option value="not-found">No, it is not listed</option>
@@ -61,7 +61,7 @@
       <section class="report-section" aria-labelledby="report-details-heading">
         <h2 id="report-details-heading">What would you like to report?</h2>
         <label class="report-field" for="details">Share what happened, including dates or location if known.</label>
-        <textarea id="details" name="details" rows="6" minlength="20" maxlength="4000" required placeholder="Describe the concern and any useful context (at least 20 characters)."></textarea>
+        <textarea id="details" name="Share what happened, including dates or location if known." rows="6" minlength="20" maxlength="4000" required placeholder="Describe the concern and any useful context (at least 20 characters)."></textarea>
       </section>
 
       <section class="report-section" aria-labelledby="report-contact-heading">
@@ -69,13 +69,13 @@
         <p class="report-help">Both are required so Left Aboard can follow up about this report.</p>
         <div class="report-contact-grid">
           <label>Phone number <span aria-hidden="true">*</span>
-            <input name="phone" type="tel" autocomplete="tel" inputmode="tel" minlength="7" maxlength="32" pattern="[+0-9() .-]{7,32}" required>
+            <input name="Phone number" type="tel" autocomplete="tel" inputmode="tel" minlength="7" maxlength="32" pattern="[+0-9() .-]{7,32}" required>
           </label>
           <label>Email address <span aria-hidden="true">*</span>
-            <input name="email" type="email" autocomplete="email" maxlength="254" required>
+            <input name="Email address" type="email" autocomplete="email" maxlength="254" required>
           </label>
         </div>
-        <label class="report-consent"><input type="checkbox" name="contact_consent" required>
+        <label class="report-consent"><input type="checkbox" name="I agree Left Aboard may use these contact details to follow up about this report." required>
           I agree Left Aboard may use these contact details to follow up about this report.
         </label>
         <p class="report-privacy">Your report and contact details are sent to Left Aboard through Formspree, which processes submissions and may store them in your Formspree account.</p>
@@ -83,7 +83,7 @@
       </section>
 
       <div class="report-trap" aria-hidden="true">
-        <label>Leave this field empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+        <label>Leave this field empty <input name="_gotcha" type="text" tabindex="-1" autocomplete="off"></label>
       </div>
       <button class="btn report-submit" type="submit">Send report</button>
     </form>
